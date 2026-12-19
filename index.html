@@ -110,7 +110,6 @@ input{width:100%;padding:13px;margin-bottom:10px;border:2px solid #8b5a2b;border
 <script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/firebase-database-compat.js"></script>
 <script>
-// Проверка загрузки Firebase
 if(typeof firebase==='undefined'){
  document.getElementById('fbStatus').textContent='❌ Firebase не загружен!';
  alert('Firebase не загрузился. Проверь интернет и обнови страницу (Ctrl+F5).');
@@ -124,7 +123,6 @@ const db=firebase.database();
 console.log('Firebase initialized, DB URL:', firebaseConfig.databaseURL);
 
 const users={'Максим':'7777','Дима':'0212','мастер игры':'1234'};
-const houses=['Гриффиндор 🔴','Слизерин 🟢','Когтевран 🔵','Пуффендуй 🟡'];
 const ROUND_LEN=30*60*1000;
 let currentUser=null,playerKey=null,masterMap=null,gameMap=null;
 let gates=[],snitchPoints=[],snitchLocation=null;
@@ -158,7 +156,7 @@ function logout(){
 }
 function clearAllIntervals(){[actionInterval,bludgerInterval,catchInterval,timerInt].forEach(i=>{if(i)clearInterval(i);});actionInterval=bludgerInterval=catchInterval=timerInt=null;}
 function acceptOath(){
- myHouse=houses[Math.floor(Math.random()*4)];
+ myHouse=currentUser==='Дима'?'Гриффиндор 🔴':(currentUser==='Максим'?'Слизерин 🟢':'');
  notif('Факультет: '+myHouse);
  if(currentUser==='мастер игры'){initMasterMap();show('masterScreen');}
  else{show('waitingScreen');startWaiting();}
@@ -184,7 +182,7 @@ function allReady(){
  if(gates.length!==3){notif('Нужно 3 ворот!');return;}
  if(snitchPoints.length!==30){notif('Нужно 30 точек!');return;}
  snitchLocation=snitchPoints[Math.floor(Math.random()*snitchPoints.length)];
- const initData={masterReady:true,gates:JSON.parse(JSON.stringify(gates)),snitchPoints:JSON.parse(JSON.stringify(snitchPoints)),snitchLocation:JSON.parse(JSON.stringify(snitchLocation)),round:1,roundEnd:0,scores:{player1:0,player2:0},players:{player1:{name:'Дима',role:'hunter',ready:false,pos:null,bludgers:3,stunEnd:0},player2:{name:'Максим',role:'beater',ready:false,pos:null,bludgers:3,stunEnd:0}}};
+ const initData={masterReady:true,gates:JSON.parse(JSON.stringify(gates)),snitchPoints:JSON.parse(JSON.stringify(snitchPoints)),snitchLocation:JSON.parse(JSON.stringify(snitchLocation)),round:1,roundEnd:0,scores:{player1:0,player2:0},players:{player1:{name:'Дима',role:'beater',house:'Гриффиндор 🔴',ready:false,pos:null,bludgers:3,stunEnd:0},player2:{name:'Максим',role:'hunter',house:'Слизерин 🟢',ready:false,pos:null,bludgers:3,stunEnd:0}}};
  db.ref('game').set(initData).then(()=>{console.log('Game created in Firebase');notif('Готово! Ждём игроков...');}).catch(e=>{console.error(e);notif('Ошибка: '+e.message);});
 }
 
@@ -200,7 +198,6 @@ function startWaiting(){
    const r1=d.players&&d.players.player1&&d.players.player1.ready;
    const r2=d.players&&d.players.player2&&d.players.player2.ready;
    document.getElementById('waitingStatus').textContent='Дима: '+(r1?'✓':'✗')+'\nМаксим: '+(r2?'✓':'✗');
-   // Игра стартует когда roundEnd > 0 (установлен после готовности обоих)
    if(d.roundEnd&&d.roundEnd>0){console.log('Game starting!');offAll();startGame();}
   }
  });
@@ -210,7 +207,6 @@ function setReady(){
  db.ref('game/players/'+playerKey+'/ready').set(true).then(()=>{
   document.getElementById('readyBtn').disabled=true;
   document.getElementById('readyBtn').textContent='Ожидание соперника...';
-  // Проверяем, готовы ли оба — если да, запускаем таймер
   db.ref('game/players').once('value').then(s=>{
    const p=s.val();
    if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
@@ -233,7 +229,7 @@ function startGame(){
   stunEnd=me.stunEnd||0;
   if(opp&&opp.pos)oppPos=[opp.pos.lat,opp.pos.lng];
   const role=me.role;
-  document.getElementById('roleBadge').textContent=(round===3?'🔍 Искатель':(role==='hunter'?'🏃 Охотник':'🧙 Загонщик'))+' | '+currentUser+' | '+myHouse;
+  document.getElementById('roleBadge').textContent=(round===3?'🔍 Искатель':(role==='hunter'?'🏃 Охотник':'🧙 Загонщик'))+' | '+currentUser+' | '+me.house;
   document.getElementById('roundInfo').textContent='Раунд '+round;
   document.getElementById('scoreInfo').textContent=(d.scores?d.scores.player1:0)+' : '+(d.scores?d.scores.player2:0);
   document.getElementById('catchBtn').style.display=(round<=2&&role==='beater')?'flex':'none';
@@ -287,8 +283,8 @@ function endRound(){
   if(!d||d.round!==round)return;
   if(d.round>=3){d.round=4;return d;}
   d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);
-  d.players.player1.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');
-  d.players.player2.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');
+  d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');
+  d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');
   d.roundEnd=Date.now()+ROUND_LEN;return d;
  });
 }
@@ -343,7 +339,7 @@ function startCatch(ev){ev.preventDefault();if(stunEnd>Date.now())return;
 }
 function stopCatch(){clearInterval(catchInterval);catchInterval=null;progress=0;document.getElementById('catchBtn').classList.remove('charging');}
 function doCatch(){
- db.ref('game').transaction(d=>{if(!d)return;d.scores[playerKey]=(d.scores[playerKey]||0)+100;d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);d.players.player1.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');d.players.player2.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');d.roundEnd=Date.now()+ROUND_LEN;notif('Пойман! +100 🎯');return d;});
+ db.ref('game').transaction(d=>{if(!d)return;d.scores[playerKey]=(d.scores[playerKey]||0)+100;d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');d.roundEnd=Date.now()+ROUND_LEN;notif('Пойман! +100 🎯');return d;});
 }
 function startBludger(ev){ev.preventDefault();if(myBludgers<=0||stunEnd>Date.now())return;
  progress=0;document.getElementById('bludgerBtn').classList.add('charging');
