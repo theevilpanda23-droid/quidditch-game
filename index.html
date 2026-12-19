@@ -14,7 +14,6 @@ body {
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  /* Исправление для iOS и Android: динамическая высота + безопасные зоны */
   height: 100dvh;
   height: 100vh;
   width: 100vw;
@@ -24,7 +23,6 @@ body {
 .screen { display: none; width: 100%; height: 100%; position: relative; flex-direction: column; }
 .screen.active { display: flex; }
 
-/* Кнопка назад с учётом безопасной зоны iOS */
 .back-btn {
   position: absolute;
   top: calc(8px + env(safe-area-inset-top, 0px));
@@ -55,10 +53,8 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
 .mbtn.active { background: #c41e3a; }
 .mbtn.green { background: #2d5016; font-weight: bold; }
 
-/* Игровой экран */
 #gameScreen { height: 100%; position: relative; }
 
-/* Верхняя панель: сделана более заметной и защищённой от "чёлки" iOS */
 .gh {
   background: rgba(61, 40, 23, 0.98);
   color: #f4e4c1;
@@ -68,7 +64,7 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   align-items: center;
   z-index: 2000;
   border-bottom: 2px solid #ffd700;
-  padding-left: 50px; /* Место для кнопки назад */
+  padding-left: 50px;
   font-size: 13px;
   height: 52px;
   position: absolute;
@@ -79,7 +75,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
 .gt { font-size: 18px; font-weight: bold; color: #ffd700; min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
 #gameMap { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; z-index: 1; }
 
-/* Бейдж роли справа сверху, тоже с учётом safe-area */
 .rb {
   position: absolute;
   top: calc(6px + env(safe-area-inset-top, 0px));
@@ -96,7 +91,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   border: 1px solid #8b5a2b;
 }
 
-/* Плавающие кнопки действий */
 .action-buttons {
   position: absolute;
   bottom: 30px;
@@ -118,7 +112,7 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   font-family: 'Georgia', serif;
   text-align: center;
   line-height: 1.1;
-  touch-action: manipulation; /* Критично для Android */
+  touch-action: manipulation;
   flex-shrink: 0;
   box-shadow: 0 4px 12px rgba(0,0,0,.4);
 }
@@ -128,13 +122,13 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
 .cbtn.snitch { background: #ffd700; color: #5a3a1a; }
 .cbtn.hidden-btn { display: none !important; }
 
-/* Кнопка меню перенесена в правый нижний угол, чтобы не мешать центральным кнопкам */
+/* Кнопка меню СПРАВА ПО ЦЕНТРУ */
 .menu-toggle-btn {
   position: absolute;
-  bottom: 20px;
-  right: 20px;
+  top: 50%;
+  right: 10px;
   left: auto;
-  transform: none;
+  transform: translateY(-50%);
   width: 50px; height: 50px;
   background: rgba(139,90,43,.95);
   color: #f4e4c1;
@@ -147,9 +141,8 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   box-shadow: 0 4px 12px rgba(0,0,0,.4);
   transition: all .2s;
 }
-.menu-toggle-btn:active { transform: scale(.95); }
+.menu-toggle-btn:active { transform: translateY(-50%) scale(.95); }
 
-/* Выезжающая панель */
 .slide-panel {
   position: absolute;
   bottom: 0; left: 0; right: 0;
@@ -164,7 +157,7 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   max-height: 75vh;
   overflow-y: auto;
   box-shadow: 0 -4px 20px rgba(0,0,0,.3);
-  -webkit-overflow-scrolling: touch; /* Плавная прокрутка на iOS */
+  -webkit-overflow-scrolling: touch;
 }
 .slide-panel.open { transform: translateY(0); }
 .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
@@ -177,7 +170,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
 .panel-timer { text-align: center; margin-bottom: 15px; }
 .timer-display { font-size: 36px; font-weight: bold; color: #c41e3a; text-shadow: 1px 1px 2px rgba(0,0,0,.1); }
 
-/* Кнопка Бладжера: исправлено для Android */
 .panel-bludger { text-align: center; }
 .bludger-btn-large {
   width: 100%;
@@ -191,15 +183,20 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   cursor: pointer;
   font-family: 'Georgia', serif;
   position: relative;
-  touch-action: manipulation; /* Разрешает нажатие, но не мешает скроллу */
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .bludger-btn-large:active { transform: scale(.98); }
 .bludger-btn-large.charging { background: #8b0000; }
 .bludger-count { font-size: 14px; margin-top: 8px; color: #8b5a2b; font-weight: bold; }
 
-.stunned { display: none; position: fixed; inset: 0; background: rgba(40,40,40,.95); z-index: 3000; justify-content: center; align-items: center; flex-direction: column; }
-.stunned.active { display: flex; }
+.stunned, #roundReadyOverlay { 
+  display: none; position: fixed; inset: 0; z-index: 2500; justify-content: center; align-items: center; flex-direction: column; 
+}
+.stunned { background: rgba(40,40,40,.95); }
+.stunned.active, #roundReadyOverlay.active { display: flex; }
+#roundReadyOverlay { background: rgba(244,228,193,0.96); }
+
 .stunned h2 { font-size: 28px; color: #c41e3a; margin-bottom: 12px; }
 .stunned .t { font-size: 42px; color: #ffd700; font-weight: bold; }
 .notif { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(61,40,23,.95); color: #ffd700; padding: 10px 20px; border-radius: 8px; font-size: 13px; z-index: 3000; display: none; max-width: 90%; text-align: center; border: 1px solid #ffd700; }
@@ -267,7 +264,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   <button class="back-btn" onclick="logout()">←</button>
   <div class="rb" id="roleBadge"></div>
   
-  <!-- Верхняя панель: теперь крупнее и всегда видна -->
   <div class="gh">
     <div>
       <div id="roundInfo" style="font-weight:bold; color:#ffd700; font-size:14px;">Раунд 1</div>
@@ -293,7 +289,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
     </button>
   </div>
   
-  <!-- Кнопка меню перенесена в правый нижний угол -->
   <button class="menu-toggle-btn" id="menuToggleBtn" onclick="togglePanel()">⚙️</button>
   
   <div class="slide-panel" id="slidePanel">
@@ -324,7 +319,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
       <div class="timer-display" id="panelTimer">30:00</div>
     </div>
     <div class="panel-bludger">
-      <!-- Кнопка Бладжера: добавлены touch-события и защита от двойного нажатия -->
       <button class="bludger-btn-large" id="bludgerBtnLarge" 
         ontouchstart="startBludgerLarge(event)" ontouchend="stopBludgerLarge()" ontouchcancel="stopBludgerLarge()"
         onpointerdown="startBludgerLarge(event)" onpointerup="stopBludgerLarge()" onpointercancel="stopBludgerLarge()" onpointerleave="stopBludgerLarge()">
@@ -333,6 +327,15 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
       </button>
       <div class="bludger-count">Зарядов: <span id="bludgerCountLarge">3</span></div>
     </div>
+  </div>
+</div>
+
+<!-- Оверлей готовности к раунду -->
+<div id="roundReadyOverlay">
+  <div class="card">
+    <h2 id="roundReadyTitle" style="color:#5a3a1a; margin-bottom:10px;">Ожидание начала раунда</h2>
+    <p id="roundReadyStatus" class="st" style="font-size:16px; margin: 15px 0; color:#3d2817;"></p>
+    <button class="btn green" id="roundReadyBtn" onclick="setRoundReady()">Готов к раунду! 🧹</button>
   </div>
 </div>
 
@@ -394,6 +397,7 @@ function logout(){
  if(gameMap){gameMap.remove();gameMap=null;}
  gates=[];snitchPoints=[];snitchLocation=null;round=1;myBludgers=3;stunEnd=0;last3=false;
  document.getElementById('stunnedOverlay').classList.remove('active');
+ document.getElementById('roundReadyOverlay').classList.remove('active');
  document.getElementById('username').value='';document.getElementById('password').value='';
  document.getElementById('loginError').style.display='none';
  document.getElementById('readyBtn').style.display='none';document.getElementById('readyBtn').disabled=false;
@@ -471,6 +475,20 @@ function setReady(){
  });
 }
 
+function setRoundReady(){
+ db.ref('game/players/'+playerKey+'/ready').set(true).then(()=>{
+  document.getElementById('roundReadyBtn').disabled=true;
+  document.getElementById('roundReadyBtn').textContent='Ожидание соперника...';
+  db.ref('game/players').once('value').then(s=>{
+   const p=s.val();
+   if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
+    const now=Date.now()+ROUND_LEN;
+    db.ref('game/roundEnd').set(now);
+   }
+  });
+ });
+}
+
 function startGame(){
  offAll();
  console.log('startGame called');
@@ -484,7 +502,7 @@ function startGame(){
   stunEnd=me.stunEnd||0;
   if(opp&&opp.pos)oppPos=[opp.pos.lat,opp.pos.lng];
   const role=me.role;
-  console.log('Role:',role,'Round:',round,'roundEnd:',d.roundEnd);
+  
   document.getElementById('roleBadge').textContent=(round===3?'🔍 Искатель':(role==='hunter'?'🏃 Охотник':'🧙 Загонщик'))+' | '+currentUser;
   document.getElementById('roundInfo').textContent='Раунд '+round;
   document.getElementById('scoreInfo').textContent=(d.scores?d.scores.player1:0)+' : '+(d.scores?d.scores.player2:0);
@@ -504,6 +522,19 @@ function startGame(){
    catchBtn.style.display='none';
   }
   
+  // Управление оверлеем готовности к раунду
+  if(round < 4 && !me.ready) {
+    document.getElementById('roundReadyOverlay').classList.add('active');
+    const p1 = d.players.player1.ready;
+    const p2 = d.players.player2.ready;
+    document.getElementById('roundReadyStatus').textContent = `Раунд ${round}\nДима: ${p1?'✓':'✗'}\nМаксим: ${p2?'✓':'✗'}`;
+    document.getElementById('roundReadyBtn').style.display = 'block';
+    document.getElementById('roundReadyBtn').disabled = false;
+    document.getElementById('roundReadyBtn').textContent = 'Готов к раунду! 🧹';
+  } else {
+    document.getElementById('roundReadyOverlay').classList.remove('active');
+  }
+  
   updateActionBtn(role);
   if(stunEnd>Date.now())showStun();else document.getElementById('stunnedOverlay').classList.remove('active');
   if(!gameMap)initGameMap();
@@ -514,6 +545,7 @@ function startGame(){
  setTimeout(()=>{if(gameMap)gameMap.invalidateSize();},300);
  if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];db.ref('game/players/'+playerKey+'/pos').set({lat:myPos[0],lng:myPos[1]});},e=>notif('Геолокация: '+e.message),{enableHighAccuracy:true});
 }
+
 function updateActionBtn(role){
  const b=document.getElementById('actionBtn'),t=document.getElementById('actionBtnText');
  b.className='cbtn';
@@ -537,7 +569,7 @@ function addLegend(map){
  legend.onAdd=function(){
   const div=L.DomUtil.create('div','legend');
   div.innerHTML=`
-   <div class="legend-item"><div class="legend-color" style="background:#8b5a2b"></div>Ворота</div>
+   <div class="legend-item"><div class="legend-color" style="background:#8b5a2b"></div>Ворота (100м)</div>
    <div class="legend-item"><div class="legend-color" style="background:#c41e3a"></div>Гриффиндор (Дима)</div>
    <div class="legend-item"><div class="legend-color" style="background:#2d5016"></div>Слизерин (Максим)</div>
    <div class="legend-item"><div class="legend-color" style="background:#ffd700"></div>Снитч</div>
@@ -550,7 +582,8 @@ function renderMap(d){
  if(!gameMap)return;
  gameMap.eachLayer(l=>{if(l instanceof L.CircleMarker||l instanceof L.Circle)gameMap.removeLayer(l);});
  if(d.round<=2&&d.gates)d.gates.forEach(g=>{
-  L.circle([g.lat,g.lng],{radius:150,color:'#8b5a2b',fillOpacity:.1,fillColor:'#8b5a2b'}).addTo(gameMap);
+  // Радиус визуально и логически 100 метров
+  L.circle([g.lat,g.lng],{radius:100,color:'#8b5a2b',fillOpacity:.1,fillColor:'#8b5a2b'}).addTo(gameMap);
   L.circleMarker([g.lat,g.lng],{radius:10,color:'#8b5a2b',fillColor:g.captured?'#4a7c2e':'#8b5a2b',fillOpacity:0.9,weight:2.5}).addTo(gameMap);
  });
  if(d.round===3&&d.snitchPoints)d.snitchPoints.forEach(s=>{
@@ -568,8 +601,17 @@ function renderMap(d){
   L.circleMarker([d.players[oppKey].pos.lat,d.players[oppKey].pos.lng],{radius:12,color:oppColor,fillColor:oppColor,fillOpacity:0.9,weight:2.5}).addTo(gameMap);
  }
 }
+
 function updateTimer(roundEnd){
  if(timerInt)clearInterval(timerInt);
+ 
+ // В 3 раунде таймера нет
+ if(round===3){
+  document.getElementById('timerInfo').textContent='--:--';
+  document.getElementById('panelTimer').textContent='--:--';
+  return;
+ }
+ 
  if(!roundEnd||roundEnd<=0){
   document.getElementById('timerInfo').textContent='30:00';
   document.getElementById('panelTimer').textContent='30:00';
@@ -577,23 +619,53 @@ function updateTimer(roundEnd){
  }
  timerInt=setInterval(()=>{
   const left=roundEnd-Date.now();
-  if(left<=0){clearInterval(timerInt);if(playerKey==='player1')endRound();return;}
+  if(left<=0){
+   clearInterval(timerInt);
+   endRound();
+   return;
+  }
   const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
   const timeStr=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   document.getElementById('timerInfo').textContent=timeStr;
   document.getElementById('panelTimer').textContent=timeStr;
   const wasLast=last3;last3=left<=3*60000;
-  if(last3&&!wasLast){notif('Последние 3 минуты!');db.ref('game').once('value',s=>renderMap(s.val()));}
+  if(last3&&!wasLast){
+   notif('Последние 3 минуты!');
+   db.ref('game').once('value',s=>renderMap(s.val()));
+  }
  },1000);
 }
+
 function endRound(){
  db.ref('game').transaction(d=>{
-  if(!d||d.round!==round)return;
+  if(!d||d.round!==round)return; // Защита от двойного срабатывания
   if(d.round>=3){d.round=4;return d;}
-  d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);
+  
+  // Начисление бонуса охотнику, если его не поймали (таймер истёк)
+  let hunterKey=null;
+  if(d.players.player1.role==='hunter')hunterKey='player1';
+  else if(d.players.player2.role==='hunter')hunterKey='player2';
+  
+  if(hunterKey){
+   const capturedCount=d.gates.filter(g=>g.captured).length;
+   if(capturedCount>0){
+    d.scores[hunterKey]=(d.scores[hunterKey]||0)+(capturedCount*40);
+   }
+  }
+  
+  d.round++;
+  d.gates.forEach(g=>g.captured=false);
+  d.snitchPoints.forEach(s=>s.revealed=false);
+  
   d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');
   d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');
-  d.roundEnd=Date.now()+ROUND_LEN;return d;
+  
+  d.roundEnd=Date.now()+ROUND_LEN;
+  // Сброс готовности для нового раунда
+  d.players.player1.ready=false;
+  d.players.player2.ready=false;
+  
+  return d;
  });
 }
 
@@ -614,15 +686,19 @@ function closePanel(){
 }
 
 function startAction(ev){
- ev.preventDefault(); // Критично для Android, чтобы не срабатывал скролл или зум
+ ev.preventDefault();
  if(stunEnd>Date.now())return;
  if(round===3){startSnitch();return;}
  if(!myPos){notif('Ждём геолокацию...');return;}
- if(actionInterval)return; // Защита от двойного нажатия
+ if(actionInterval)return;
  progress=0;document.getElementById('actionBtn').classList.add('capturing');
  actionInterval=setInterval(()=>{
   if(!myPos){progress=0;return;}
-  let inZone=false;gates.forEach(g=>{if(!g.captured&&dist(myPos,[g.lat,g.lng])<=150)inZone=true;});
+  let inZone=false;
+  gates.forEach(g=>{
+   // Радиус 100 метров
+   if(!g.captured&&dist(myPos,[g.lat,g.lng])<=100)inZone=true;
+  });
   if(!inZone){progress=0;return;}
   progress++;
   const offset=220-(progress/30)*220;
@@ -631,12 +707,24 @@ function startAction(ev){
  },1000);
 }
 function stopAction(){clearInterval(actionInterval);actionInterval=null;progress=0;document.getElementById('actionBtn').classList.remove('capturing');document.getElementById('actionProgress').style.strokeDashoffset=220;}
+
 function doCapture(){
  db.ref('game').transaction(d=>{
-  if(!d)return;for(let i=0;i<d.gates.length;i++){if(!d.gates[i].captured&&dist(myPos,[d.gates[i].lat,d.gates[i].lng])<=150){d.gates[i].captured=true;const cnt=d.gates.filter(g=>g.captured).length;d.scores[playerKey]=(d.scores[playerKey]||0)+cnt*40;notif('Мяч захвачен! +'+(cnt*40));return d;}}
+  if(!d)return;
+  for(let i=0;i<d.gates.length;i++){
+   // Радиус 100 метров
+   if(!d.gates[i].captured&&dist(myPos,[d.gates[i].lat,d.gates[i].lng])<=100){
+    d.gates[i].captured=true;
+    // Сразу +10 очков за мяч
+    d.scores[playerKey]=(d.scores[playerKey]||0)+10;
+    notif('Мяч захвачен! +10');
+    return d;
+   }
+  }
   return d;
  });
 }
+
 function startSnitch(){
  if(!myPos)return;let idx=-1,nd=Infinity;
  snitchPoints.forEach((s,i)=>{if(s.revealed)return;const dd=dist(myPos,[s.lat,s.lng]);if(dd<nd){nd=dd;idx=i;}});
@@ -661,6 +749,7 @@ function handleSnitch(i){
   return d;
  });
 }
+
 function startCatch(ev){
  ev.preventDefault();
  if(stunEnd>Date.now())return;
@@ -676,15 +765,29 @@ function startCatch(ev){
  },1000);
 }
 function stopCatch(){clearInterval(catchInterval);catchInterval=null;progress=0;document.getElementById('catchBtn').classList.remove('charging');document.getElementById('catchProgress').style.strokeDashoffset=220;}
+
 function doCatch(){
- db.ref('game').transaction(d=>{if(!d)return;d.scores[playerKey]=(d.scores[playerKey]||0)+100;d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');d.roundEnd=Date.now()+ROUND_LEN;notif('Пойман! +100 🎯');return d;});
+ db.ref('game').transaction(d=>{
+  if(!d)return;
+  d.scores[playerKey]=(d.scores[playerKey]||0)+100;
+  d.round++;
+  d.gates.forEach(g=>g.captured=false);
+  d.snitchPoints.forEach(s=>s.revealed=false);
+  d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');
+  d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');
+  d.roundEnd=Date.now()+ROUND_LEN;
+  // Сброс готовности при досрочном завершении раунда
+  d.players.player1.ready=false;
+  d.players.player2.ready=false;
+  notif('Пойман! +100 🎯');
+  return d;
+ });
 }
 
-// ИСПРАВЛЕННАЯ ФУНКЦИЯ ДЛЯ БЛАДЖЕРА (Android + iOS)
 function startBludgerLarge(ev){
- ev.preventDefault(); // Предотвращает скролл и случайные зумы на Android
+ ev.preventDefault();
  if(myBludgers<=0||stunEnd>Date.now())return;
- if(bludgerInterval)return; // Защита от двойного срабатывания (touch + pointer)
+ if(bludgerInterval)return;
  progress=0;
  document.getElementById('bludgerBtnLarge').classList.add('charging');
  bludgerInterval=setInterval(()=>{
@@ -704,12 +807,26 @@ function stopBludgerLarge(){
 }
 function useBludger(){
  const oppKey=playerKey==='player1'?'player2':'player1';
- db.ref('game').transaction(d=>{if(!d)return;if((d.players[playerKey].bludgers||0)<=0)return d;d.players[playerKey].bludgers--;d.players[oppKey].stunEnd=Date.now()+180000;myBludgers--;document.getElementById('bludgerCountLarge').textContent=myBludgers;notif('Бладжер! ⚡');return d;});
+ db.ref('game').transaction(d=>{
+  if(!d)return;
+  if((d.players[playerKey].bludgers||0)<=0)return d;
+  d.players[playerKey].bludgers--;
+  d.players[oppKey].stunEnd=Date.now()+180000;
+  myBludgers--;
+  document.getElementById('bludgerCountLarge').textContent=myBludgers;
+  notif('Бладжер! ⚡');
+  return d;
+ });
 }
 
 function showStun(){
  document.getElementById('stunnedOverlay').classList.add('active');
- const iv=setInterval(()=>{const left=stunEnd-Date.now();if(left<=0){clearInterval(iv);document.getElementById('stunnedOverlay').classList.remove('active');return;}const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);document.getElementById('stunnedTimer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;},1000);
+ const iv=setInterval(()=>{
+  const left=stunEnd-Date.now();
+  if(left<=0){clearInterval(iv);document.getElementById('stunnedOverlay').classList.remove('active');return;}
+  const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
+  document.getElementById('stunnedTimer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+ },1000);
 }
 function dist(a,b){const R=6371000,dLat=(b[0]-a[0])*Math.PI/180,dLng=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
 function notif(t){const n=document.getElementById('notification');n.textContent=t;n.style.display='block';setTimeout(()=>n.style.display='none',3000);}
