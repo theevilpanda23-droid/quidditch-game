@@ -10,44 +10,44 @@
 body{font-family:'Georgia',serif;background:#f4e4c1;color:#3d2817;overflow:hidden;user-select:none;-webkit-user-select:none}
 .screen{display:none;width:100vw;height:100vh;position:relative;flex-direction:column}
 .screen.active{display:flex}
-.back-btn{position:absolute;top:10px;left:10px;width:40px;height:40px;background:rgba(139,90,43,.9);color:#f4e4c1;border:2px solid #5a3a1a;border-radius:50%;font-size:18px;cursor:pointer;z-index:1500;display:flex;align-items:center;justify-content:center}
+.back-btn{position:absolute;top:8px;left:8px;width:36px;height:36px;background:rgba(139,90,43,.9);color:#f4e4c1;border:2px solid #5a3a1a;border-radius:50%;font-size:16px;cursor:pointer;z-index:1500;display:flex;align-items:center;justify-content:center}
 .center{justify-content:center;align-items:center;background:linear-gradient(135deg,#f4e4c1,#e6d4a8)}
-.card{background:rgba(255,248,230,.95);border:3px solid #8b5a2b;border-radius:15px;padding:25px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center;max-width:400px;width:90%}
-h1{font-size:20px;color:#5a3a1a;margin-bottom:15px}
-input{width:100%;padding:12px;margin-bottom:10px;border:2px solid #8b5a2b;border-radius:8px;background:rgba(255,255,255,.8);font-size:15px;font-family:'Georgia',serif}
-.btn{width:100%;padding:12px;background:#8b5a2b;color:#f4e4c1;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;font-family:'Georgia',serif;margin-top:8px}
+.card{background:rgba(255,248,230,.95);border:3px solid #8b5a2b;border-radius:15px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center;max-width:380px;width:88%}
+h1{font-size:18px;color:#5a3a1a;margin-bottom:12px}
+input{width:100%;padding:10px;margin-bottom:8px;border:2px solid #8b5a2b;border-radius:6px;background:rgba(255,255,255,.8);font-size:14px;font-family:'Georgia',serif}
+.btn{width:100%;padding:10px;background:#8b5a2b;color:#f4e4c1;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer;font-family:'Georgia',serif;margin-top:6px}
 .btn:active{transform:scale(.97)}
 .btn.green{background:#2d5016}
 .btn:disabled{background:#999;cursor:not-allowed}
-.err{color:#c41e3a;font-size:13px;margin-top:8px;display:none}
-.mcontrols{background:rgba(255,248,230,.95);padding:8px;border-bottom:2px solid #8b5a2b;display:flex;gap:5px;flex-wrap:wrap;z-index:1000}
-.mbtn{padding:7px 10px;background:#8b5a2b;color:#f4e4c1;border:none;border-radius:5px;cursor:pointer;font-family:'Georgia',serif;font-size:11px}
+.err{color:#c41e3a;font-size:12px;margin-top:6px;display:none}
+.mcontrols{background:rgba(255,248,230,.95);padding:6px;border-bottom:2px solid #8b5a2b;display:flex;gap:4px;flex-wrap:wrap;z-index:1000}
+.mbtn{padding:6px 8px;background:#8b5a2b;color:#f4e4c1;border:none;border-radius:4px;cursor:pointer;font-family:'Georgia',serif;font-size:10px}
 .mbtn.active{background:#c41e3a}
 .mbtn.green{background:#2d5016;font-weight:bold}
-#masterMap,#gameMap{flex:1;width:100%;z-index:1}
-.gh{background:rgba(139,90,43,.95);color:#f4e4c1;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;z-index:1000;border-bottom:2px solid #5a3a1a;padding-left:55px;font-size:12px;flex-wrap:wrap}
-.gt{font-size:18px;font-weight:bold;color:#ffd700}
-.gc{background:rgba(255,248,230,.95);padding:10px;border-top:2px solid #8b5a2b;display:flex;gap:10px;justify-content:center;z-index:1000;flex-wrap:wrap}
-.cbtn{width:65px;height:65px;border-radius:50%;border:3px solid #8b5a2b;background:#f4e4c1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;position:relative;font-family:'Georgia',serif;text-align:center;line-height:1.1;touch-action:none}
+#masterMap,#gameMap{flex:1;width:100%;height:100%;z-index:1}
+.gh{background:rgba(139,90,43,.95);color:#f4e4c1;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;z-index:1000;border-bottom:2px solid #5a3a1a;padding-left:50px;font-size:11px;flex-shrink:0}
+.gt{font-size:16px;font-weight:bold;color:#ffd700}
+.gc{background:rgba(255,248,230,.95);padding:8px;border-top:2px solid #8b5a2b;display:flex;gap:8px;justify-content:center;z-index:1000;flex-wrap:wrap;flex-shrink:0}
+.cbtn{width:55px;height:55px;border-radius:50%;border:2px solid #8b5a2b;background:#f4e4c1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold;position:relative;font-family:'Georgia',serif;text-align:center;line-height:1.1;touch-action:none;flex-shrink:0}
 .cbtn.capturing{background:#ffd700}
 .cbtn.charging{background:#c41e3a;color:white}
 .cbtn.catch{background:#c41e3a;color:white}
 .cbtn.snitch{background:#ffd700;color:#5a3a1a}
 .stunned{display:none;position:fixed;inset:0;background:rgba(40,40,40,.92);z-index:2000;justify-content:center;align-items:center;flex-direction:column}
 .stunned.active{display:flex}
-.stunned h2{font-size:28px;color:#c41e3a;margin-bottom:15px}
-.stunned .t{font-size:42px;color:#ffd700;font-weight:bold}
-.notif{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(139,90,43,.95);color:#f4e4c1;padding:10px 20px;border-radius:8px;font-size:13px;z-index:3000;display:none;max-width:90%;text-align:center}
-.rb{position:absolute;top:10px;right:10px;background:rgba(139,90,43,.9);color:#f4e4c1;padding:6px 10px;border-radius:8px;font-size:11px;z-index:1500;font-weight:bold;max-width:60%;text-align:right}
-.st{font-size:14px;color:#8b5a2b;margin:8px 0;white-space:pre-line}
-#fbStatus{position:fixed;bottom:8px;left:8px;font-size:10px;color:#8b5a2b;background:rgba(255,248,230,.9);padding:3px 6px;border-radius:4px;z-index:4000}
-.progress-ring{position:absolute;top:-2px;left:-2px;width:69px;height:69px;pointer-events:none}
-.progress-ring circle{fill:none;stroke-width:3}
+.stunned h2{font-size:26px;color:#c41e3a;margin-bottom:12px}
+.stunned .t{font-size:38px;color:#ffd700;font-weight:bold}
+.notif{position:fixed;top:50px;left:50%;transform:translateX(-50%);background:rgba(139,90,43,.95);color:#f4e4c1;padding:8px 16px;border-radius:6px;font-size:12px;z-index:3000;display:none;max-width:90%;text-align:center}
+.rb{position:absolute;top:8px;right:8px;background:rgba(139,90,43,.9);color:#f4e4c1;padding:5px 8px;border-radius:6px;font-size:10px;z-index:1500;font-weight:bold;max-width:55%;text-align:right}
+.st{font-size:13px;color:#8b5a2b;margin:6px 0;white-space:pre-line}
+#fbStatus{position:fixed;bottom:6px;left:6px;font-size:9px;color:#8b5a2b;background:rgba(255,248,230,.9);padding:2px 5px;border-radius:3px;z-index:4000}
+.progress-ring{position:absolute;top:-2px;left:-2px;width:59px;height:59px;pointer-events:none}
+.progress-ring circle{fill:none;stroke-width:2.5}
 .progress-ring .bg{stroke:rgba(139,90,43,.3)}
-.progress-ring .progress{stroke:#8b5a2b;stroke-dasharray:204;stroke-dashoffset:204;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s linear}
-.legend{position:absolute;bottom:20px;right:10px;background:rgba(255,248,230,.95);border:2px solid #8b5a2b;border-radius:8px;padding:8px 12px;font-size:11px;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.legend-item{display:flex;align-items:center;margin:3px 0}
-.legend-color{width:12px;height:12px;border-radius:50%;margin-right:6px;border:2px solid rgba(0,0,0,.2)}
+.progress-ring .progress{stroke:#8b5a2b;stroke-dasharray:176;stroke-dashoffset:176;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s linear}
+.legend{position:absolute;bottom:15px;right:8px;background:rgba(255,248,230,.95);border:2px solid #8b5a2b;border-radius:6px;padding:6px 10px;font-size:10px;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.legend-item{display:flex;align-items:center;margin:2px 0}
+.legend-color{width:10px;height:10px;border-radius:50%;margin-right:5px;border:1.5px solid rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -65,13 +65,13 @@ input{width:100%;padding:12px;margin-bottom:10px;border:2px solid #8b5a2b;border
 <div id="oathScreen" class="screen center">
 <button class="back-btn" onclick="logout()">←</button>
 <div class="card">
-<p style="font-size:18px;font-style:italic;margin-bottom:20px;color:#5a3a1a">"Я торжественно клянусь, что намерен только шалить..."</p>
+<p style="font-size:16px;font-style:italic;margin-bottom:16px;color:#5a3a1a">"Я торжественно клянусь, что намерен только шалить..."</p>
 <button class="btn" onclick="acceptOath()">Клянусь! ✨</button>
 </div>
 </div>
 <div id="masterScreen" class="screen">
 <button class="back-btn" onclick="logout()">←</button>
-<div style="background:rgba(139,90,43,.9);color:#f4e4c1;padding:10px;text-align:center;font-weight:bold;font-size:14px">🎮 Мастер игры</div>
+<div style="background:rgba(139,90,43,.9);color:#f4e4c1;padding:8px;text-align:center;font-weight:bold;font-size:13px">🎮 Мастер игры</div>
 <div class="mcontrols">
 <button class="mbtn" id="gateModeBtn" onclick="setMode('gate')">Ворота (0/3)</button>
 <button class="mbtn" id="snitchModeBtn" onclick="setMode('snitch')">Снитч (0/30)</button>
@@ -83,7 +83,7 @@ input{width:100%;padding:12px;margin-bottom:10px;border:2px solid #8b5a2b;border
 <div id="waitingScreen" class="screen center">
 <button class="back-btn" onclick="logout()">←</button>
 <div class="card">
-<p id="waitingText" style="font-size:16px;margin-bottom:12px">Ожидание мастера игры...</p>
+<p id="waitingText" style="font-size:15px;margin-bottom:10px">Ожидание мастера игры...</p>
 <div id="waitingStatus" class="st"></div>
 <button class="btn green" id="readyBtn" style="display:none" onclick="setReady()">Готов к игре! 🧹</button>
 </div>
@@ -98,15 +98,15 @@ input{width:100%;padding:12px;margin-bottom:10px;border:2px solid #8b5a2b;border
 <div id="gameMap"></div>
 <div class="gc">
 <button class="cbtn" id="actionBtn" onpointerdown="startAction(event)" onpointerup="stopAction()" onpointercancel="stopAction()" onpointerleave="stopAction()">
-<svg class="progress-ring"><circle class="bg" cx="34.5" cy="34.5" r="32.5"/><circle class="progress" cx="34.5" cy="34.5" r="32.5" id="actionProgress"/></svg>
+<svg class="progress-ring"><circle class="bg" cx="29.5" cy="29.5" r="28"/><circle class="progress" cx="29.5" cy="29.5" r="28" id="actionProgress"/></svg>
 <span id="actionBtnText">Захват</span>
 </button>
 <button class="cbtn" id="bludgerBtn" onpointerdown="startBludger(event)" onpointerup="stopBludger()" onpointercancel="stopBludger()" onpointerleave="stopBludger()">
-<svg class="progress-ring"><circle class="bg" cx="34.5" cy="34.5" r="32.5"/><circle class="progress" cx="34.5" cy="34.5" r="32.5" id="bludgerProgress"/></svg>
+<svg class="progress-ring"><circle class="bg" cx="29.5" cy="29.5" r="28"/><circle class="progress" cx="29.5" cy="29.5" r="28" id="bludgerProgress"/></svg>
 <span>Бладжер<br><span id="bludgerCount">3</span></span>
 </button>
 <button class="cbtn catch" id="catchBtn" style="display:none" onpointerdown="startCatch(event)" onpointerup="stopCatch()" onpointercancel="stopCatch()" onpointerleave="stopCatch()">
-<svg class="progress-ring"><circle class="bg" cx="34.5" cy="34.5" r="32.5"/><circle class="progress" cx="34.5" cy="34.5" r="32.5" id="catchProgress"/></svg>
+<svg class="progress-ring"><circle class="bg" cx="29.5" cy="29.5" r="28"/><circle class="progress" cx="29.5" cy="29.5" r="28" id="catchProgress"/></svg>
 <span>Пойман!</span>
 </button>
 </div>
@@ -115,8 +115,8 @@ input{width:100%;padding:12px;margin-bottom:10px;border:2px solid #8b5a2b;border
 <div id="resultsScreen" class="screen center">
 <div class="card">
 <h1>🏆 Игра окончена!</h1>
-<div id="finalScores" style="font-size:18px;margin-bottom:15px"></div>
-<div id="winnerText" style="font-size:22px;color:#2d5016;font-weight:bold;margin-bottom:20px"></div>
+<div id="finalScores" style="font-size:16px;margin-bottom:12px"></div>
+<div id="winnerText" style="font-size:20px;color:#2d5016;font-weight:bold;margin-bottom:16px"></div>
 <button class="btn" onclick="resetGame()">Новая игра</button>
 </div>
 </div>
@@ -139,6 +139,8 @@ const db=firebase.database();
 
 const users={'Максим':'7777','Дима':'0212','мастер игры':'1234'};
 const ROUND_LEN=30*60*1000;
+const OMSK_LAT=54.9885;
+const OMSK_LNG=73.3242;
 let currentUser=null,playerKey=null,masterMap=null,gameMap=null;
 let gates=[],snitchPoints=[],snitchLocation=null;
 let myPos=null,oppPos=null,myHouse=null,currentMode=null;
@@ -181,7 +183,7 @@ function initMasterMap(){
  show('masterScreen');
  setTimeout(()=>{
   if(!masterMap){
-   masterMap=L.map('masterMap').setView([55.7558,37.6173],15);
+   masterMap=L.map('masterMap').setView([OMSK_LAT,OMSK_LNG],14);
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(masterMap);
    masterMap.on('click',e=>{if(currentMode==='gate'&&gates.length<3)addGate(e.latlng);else if(currentMode==='snitch'&&snitchPoints.length<30)addSnitchPoint(e.latlng);});
   }
@@ -190,13 +192,13 @@ function initMasterMap(){
 }
 function setMode(m){currentMode=m;document.getElementById('gateModeBtn').classList.toggle('active',m==='gate');document.getElementById('snitchModeBtn').classList.toggle('active',m==='snitch');}
 function addGate(l){
- L.circleMarker([l.lat,l.lng],{radius:12,color:'#8b5a2b',fillColor:'#8b5a2b',fillOpacity:0.9,weight:3}).addTo(masterMap);
+ L.circleMarker([l.lat,l.lng],{radius:10,color:'#8b5a2b',fillColor:'#8b5a2b',fillOpacity:0.9,weight:2.5}).addTo(masterMap);
  gates.push({lat:l.lat,lng:l.lng,captured:false});
  document.getElementById('gateModeBtn').textContent=`Ворота (${gates.length}/3)`;
  if(gates.length===3)setMode(null);
 }
 function addSnitchPoint(l){
- L.circleMarker([l.lat,l.lng],{radius:8,color:'#ffd700',fillColor:'#ffd700',fillOpacity:0.9,weight:2}).addTo(masterMap);
+ L.circleMarker([l.lat,l.lng],{radius:7,color:'#ffd700',fillColor:'#ffd700',fillOpacity:0.9,weight:2}).addTo(masterMap);
  snitchPoints.push({lat:l.lat,lng:l.lng,revealed:false});
  document.getElementById('snitchModeBtn').textContent=`Снитч (${snitchPoints.length}/30)`;
  if(snitchPoints.length===30)setMode(null);
@@ -269,8 +271,9 @@ function updateActionBtn(role){
 function initGameMap(){
  setTimeout(()=>{
   if(!gameMap){
-   gameMap=L.map('gameMap').setView([55.7558,37.6173],16);
+   gameMap=L.map('gameMap',{zoomControl:false}).setView([OMSK_LAT,OMSK_LNG],15);
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(gameMap);
+   L.control.zoom({position:'topleft'}).addTo(gameMap);
    addLegend(gameMap);
   }
   setTimeout(()=>gameMap.invalidateSize(),200);
@@ -295,21 +298,21 @@ function renderMap(d){
  gameMap.eachLayer(l=>{if(l instanceof L.CircleMarker||l instanceof L.Circle)gameMap.removeLayer(l);});
  if(d.round<=2&&d.gates)d.gates.forEach(g=>{
   L.circle([g.lat,g.lng],{radius:150,color:'#8b5a2b',fillOpacity:.1,fillColor:'#8b5a2b'}).addTo(gameMap);
-  L.circleMarker([g.lat,g.lng],{radius:12,color:'#8b5a2b',fillColor:g.captured?'#4a7c2e':'#8b5a2b',fillOpacity:0.9,weight:3}).addTo(gameMap);
+  L.circleMarker([g.lat,g.lng],{radius:10,color:'#8b5a2b',fillColor:g.captured?'#4a7c2e':'#8b5a2b',fillOpacity:0.9,weight:2.5}).addTo(gameMap);
  });
  if(d.round===3&&d.snitchPoints)d.snitchPoints.forEach(s=>{
-  if(!s.revealed)L.circleMarker([s.lat,s.lng],{radius:8,color:'#ffd700',fillColor:'#ffd700',fillOpacity:0.9,weight:2}).addTo(gameMap);
+  if(!s.revealed)L.circleMarker([s.lat,s.lng],{radius:7,color:'#ffd700',fillColor:'#ffd700',fillOpacity:0.9,weight:2}).addTo(gameMap);
  });
  const me=d.players&&d.players[playerKey];
  if(myPos&&me){
   const color=playerKey==='player1'?'#c41e3a':'#2d5016';
-  L.circleMarker(myPos,{radius:14,color:color,fillColor:color,fillOpacity:0.9,weight:3}).addTo(gameMap);
+  L.circleMarker(myPos,{radius:12,color:color,fillColor:color,fillOpacity:0.9,weight:2.5}).addTo(gameMap);
  }
  const oppKey=playerKey==='player1'?'player2':'player1';
  const showOpp=(d.round===3)||last3;
  if(showOpp&&d.players&&d.players[oppKey]&&d.players[oppKey].pos){
   const oppColor=oppKey==='player1'?'#c41e3a':'#2d5016';
-  L.circleMarker([d.players[oppKey].pos.lat,d.players[oppKey].pos.lng],{radius:14,color:oppColor,fillColor:oppColor,fillOpacity:0.9,weight:3}).addTo(gameMap);
+  L.circleMarker([d.players[oppKey].pos.lat,d.players[oppKey].pos.lng],{radius:12,color:oppColor,fillColor:oppColor,fillOpacity:0.9,weight:2.5}).addTo(gameMap);
  }
 }
 function updateTimer(roundEnd){
@@ -344,12 +347,12 @@ function startAction(ev){ev.preventDefault();if(stunEnd>Date.now())return;
   let inZone=false;gates.forEach(g=>{if(!g.captured&&dist(myPos,[g.lat,g.lng])<=150)inZone=true;});
   if(!inZone){progress=0;return;}
   progress++;
-  const offset=204-(progress/30)*204;
+  const offset=176-(progress/30)*176;
   document.getElementById('actionProgress').style.strokeDashoffset=offset;
   if(progress>=30){doCapture();stopAction();}
  },1000);
 }
-function stopAction(){clearInterval(actionInterval);actionInterval=null;progress=0;document.getElementById('actionBtn').classList.remove('capturing');document.getElementById('actionProgress').style.strokeDashoffset=204;}
+function stopAction(){clearInterval(actionInterval);actionInterval=null;progress=0;document.getElementById('actionBtn').classList.remove('capturing');document.getElementById('actionProgress').style.strokeDashoffset=176;}
 function doCapture(){
  db.ref('game').transaction(d=>{
   if(!d)return;for(let i=0;i<d.gates.length;i++){if(!d.gates[i].captured&&dist(myPos,[d.gates[i].lat,d.gates[i].lng])<=150){d.gates[i].captured=true;const cnt=d.gates.filter(g=>g.captured).length;d.scores[playerKey]=(d.scores[playerKey]||0)+cnt*40;notif('Мяч захвачен! +'+(cnt*40));return d;}}
@@ -365,7 +368,7 @@ function startSnitch(){
   if(!myPos){progress=0;return;}
   if(dist(myPos,[snitchPoints[idx].lat,snitchPoints[idx].lng])>50){progress=0;return;}
   progress++;
-  const offset=204-(progress/30)*204;
+  const offset=176-(progress/30)*176;
   document.getElementById('actionProgress').style.strokeDashoffset=offset;
   if(progress>=30){handleSnitch(idx);stopAction();}
  },1000);
@@ -385,24 +388,24 @@ function startCatch(ev){ev.preventDefault();if(stunEnd>Date.now())return;
   if(!myPos||!oppPos){progress=0;return;}
   if(dist(myPos,oppPos)>8){progress=0;return;}
   progress++;
-  const offset=204-(progress/10)*204;
+  const offset=176-(progress/10)*176;
   document.getElementById('catchProgress').style.strokeDashoffset=offset;
   if(progress>=10){doCatch();stopCatch();}
  },1000);
 }
-function stopCatch(){clearInterval(catchInterval);catchInterval=null;progress=0;document.getElementById('catchBtn').classList.remove('charging');document.getElementById('catchProgress').style.strokeDashoffset=204;}
+function stopCatch(){clearInterval(catchInterval);catchInterval=null;progress=0;document.getElementById('catchBtn').classList.remove('charging');document.getElementById('catchProgress').style.strokeDashoffset=176;}
 function doCatch(){
  db.ref('game').transaction(d=>{if(!d)return;d.scores[playerKey]=(d.scores[playerKey]||0)+100;d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');d.roundEnd=Date.now()+ROUND_LEN;notif('Пойман! +100 🎯');return d;});
 }
 function startBludger(ev){ev.preventDefault();if(myBludgers<=0||stunEnd>Date.now())return;
  progress=0;document.getElementById('bludgerBtn').classList.add('charging');
  bludgerInterval=setInterval(()=>{progress++;
-  const offset=204-(progress/15)*204;
+  const offset=176-(progress/15)*176;
   document.getElementById('bludgerProgress').style.strokeDashoffset=offset;
   if(progress>=15){useBludger();stopBludger();}
  },1000);
 }
-function stopBludger(){clearInterval(bludgerInterval);bludgerInterval=null;progress=0;document.getElementById('bludgerBtn').classList.remove('charging');document.getElementById('bludgerProgress').style.strokeDashoffset=204;}
+function stopBludger(){clearInterval(bludgerInterval);bludgerInterval=null;progress=0;document.getElementById('bludgerBtn').classList.remove('charging');document.getElementById('bludgerProgress').style.strokeDashoffset=176;}
 function useBludger(){
  const oppKey=playerKey==='player1'?'player2':'player1';
  db.ref('game').transaction(d=>{if(!d)return;if((d.players[playerKey].bludgers||0)<=0)return d;d.players[playerKey].bludgers--;d.players[oppKey].stunEnd=Date.now()+180000;notif('Бладжер! ⚡');return d;});
