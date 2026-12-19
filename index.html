@@ -107,7 +107,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   z-index: 1500;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 12px rgba(0,0,0,.4);
-  transition: all .2s;
 }
 .menu-toggle-btn:active { transform: translateY(-50%) scale(.95); }
 
@@ -136,8 +135,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   border: none; border-radius: 50%; 
   font-size: 18px; cursor: pointer; 
   display: flex; align-items: center; justify-content: center;
-  z-index: 10;
-  position: relative;
 }
 .panel-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
 .stat-box { background: rgba(139,90,43,.1); border: 2px solid #8b5a2b; border-radius: 8px; padding: 10px; text-align: center; }
@@ -159,17 +156,13 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   cursor: pointer;
   font-family: 'Georgia', serif;
   position: relative;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  touch-action: none; /* ВАЖНО: блокирует скролл, разрешает long press */
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  transition: background .2s, transform .1s;
 }
-.panel-action-btn:active:not(.disabled) { transform: scale(.98); }
 .panel-action-btn.capturing { background: #ffd700 !important; color: #3d2817 !important; }
-.panel-action-btn.charging { background: #8b0000 !important; }
 .panel-action-btn.snitch { background: #ffd700 !important; color: #3d2817 !important; }
 
 .panel-action-btn.disabled,
@@ -178,10 +171,6 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   color: #ddd !important;
   cursor: not-allowed !important;
   opacity: 0.7;
-}
-.panel-action-btn.disabled .progress-ring-large .progress,
-.bludger-btn-large.disabled .progress-ring-large .progress {
-  stroke: #bbb !important;
 }
 
 .panel-action-btn .progress-ring-large,
@@ -207,15 +196,12 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   cursor: pointer;
   font-family: 'Georgia', serif;
   position: relative;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  touch-action: none; /* ВАЖНО: блокирует скролл, разрешает long press */
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  transition: background .2s, transform .1s;
 }
-.bludger-btn-large:active:not(.disabled) { transform: scale(.98); }
 .bludger-btn-large.charging { background: #8b0000 !important; }
 .bludger-count { font-size: 14px; margin-top: 8px; color: #8b5a2b; font-weight: bold; }
 
@@ -404,7 +390,6 @@ let myBludgers=3,stunEnd=0,round=1,timerInt=null,last3=false;
 let listeners=[];
 let panelOpen=false;
 let lastKnownRound=0;
-let currentRole='beater';
 
 function on(ref,evt,cb){const r=db.ref(ref).on(evt,cb);listeners.push([ref,evt]);return r;}
 function offAll(){listeners.forEach(([r,e])=>{try{db.ref(r).off(e);}catch(x){}});listeners=[];}
@@ -463,4 +448,522 @@ function initMasterMap(){
   setTimeout(()=>masterMap.invalidateSize(),150);
  },100);
 }
-function setMode(m){currentMode=m;document.getElementById('gateModeBtn').classList.toggle('active',m==='gate');document.getElementById('
+function setMode(m){currentMode=m;document.getElementById('gateModeBtn').classList.toggle('active',m==='gate');document.getElementById('snitchModeBtn').classList.toggle('active',m==='snitch');}
+function addGate(l){
+ L.circleMarker([l.lat,l.lng],{radius:10,color:'#8b5a2b',fillColor:'#8b5a2b',fillOpacity:0.9,weight:2.5}).addTo(masterMap);
+ gates.push({lat:l.lat,lng:l.lng,captured:false});
+ document.getElementById('gateModeBtn').textContent=`Ворота (${gates.length}/3)`;
+ if(gates.length===3)setMode(null);
+}
+function addSnitchPoint(l){
+ L.circleMarker([l.lat,l.lng],{radius:7,color:'#ffd700',fillColor:'#ffd700',fillOpacity:0.9,weight:2}).addTo(masterMap);
+ snitchPoints.push({lat:l.lat,lng:l.lng,revealed:false});
+ document.getElementById('snitchModeBtn').textContent=`Снитч (${snitchPoints.length}/30)`;
+ if(snitchPoints.length===30)setMode(null);
+}
+function clearPoints(){gates=[];snitchPoints=[];snitchLocation=null;if(masterMap)masterMap.eachLayer(l=>{if(l instanceof L.CircleMarker||l instanceof L.Circle)masterMap.removeLayer(l);});document.getElementById('gateModeBtn').textContent='Ворота (0/3)';document.getElementById('snitchModeBtn').textContent='Снитч (0/30)';}
+function allReady(){
+ if(gates.length!==3){notif('Нужно 3 ворот!');return;}
+ if(snitchPoints.length!==30){notif('Нужно 30 точек!');return;}
+ snitchLocation=snitchPoints[Math.floor(Math.random()*snitchPoints.length)];
+ const initData={masterReady:true,gates:JSON.parse(JSON.stringify(gates)),snitchPoints:JSON.parse(JSON.stringify(snitchPoints)),snitchLocation:JSON.parse(JSON.stringify(snitchLocation)),round:1,roundEnd:0,scores:{player1:0,player2:0},players:{player1:{name:'Дима',role:'beater',house:'Гриффиндор 🔴',ready:false,pos:null,bludgers:3,stunEnd:0},player2:{name:'Максим',role:'hunter',house:'Слизерин 🟢',ready:false,pos:null,bludgers:3,stunEnd:0}}};
+ db.ref('game').set(initData).then(()=>{notif('Готово! Ждём игроков...');}).catch(e=>{notif('Ошибка: '+e.message);});
+}
+
+function startWaiting(){
+ on('game','value',s=>{
+  const d=s.val();if(!d)return;
+  if(d.masterReady){
+   document.getElementById('waitingText').textContent='Мастер готов! Нажми кнопку:';
+   document.getElementById('readyBtn').style.display='block';
+   const r1=d.players&&d.players.player1&&d.players.player1.ready;
+   const r2=d.players&&d.players.player2&&d.players.player2.ready;
+   document.getElementById('waitingStatus').textContent='Дима: '+(r1?'✓':'✗')+'\nМаксим: '+(r2?'✓':'✗');
+   if(d.roundEnd&&d.roundEnd>0){offAll();startGame();}
+  }
+ });
+}
+function setReady(){
+ db.ref('game/players/'+playerKey+'/ready').set(true).then(()=>{
+  document.getElementById('readyBtn').disabled=true;
+  document.getElementById('readyBtn').textContent='Ожидание соперника...';
+  db.ref('game/players').once('value').then(s=>{
+   const p=s.val();
+   if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
+    startRoundWithStun();
+   }
+  });
+ });
+}
+
+function setRoundReady(){
+ db.ref('game/players/'+playerKey+'/ready').set(true).then(()=>{
+  document.getElementById('roundReadyBtn').disabled=true;
+  document.getElementById('roundReadyBtn').textContent='Ожидание соперника...';
+  db.ref('game/players').once('value').then(s=>{
+   const p=s.val();
+   if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
+    startRoundWithStun();
+   }
+  });
+ });
+}
+
+function updateButtonsState(){
+ const actionBtn = document.getElementById('panelActionBtn');
+ const catchBtn = document.getElementById('panelCatchBtn');
+ const bludgerBtn = document.getElementById('bludgerBtnLarge');
+ const isStunned = stunEnd > Date.now();
+ 
+ if(actionBtn.style.display !== 'none'){
+  if(isStunned) actionBtn.classList.add('disabled');
+  else actionBtn.classList.remove('disabled');
+ }
+ 
+ if(catchBtn.style.display !== 'none'){
+  if(isStunned) catchBtn.classList.add('disabled');
+  else catchBtn.classList.remove('disabled');
+ }
+ 
+ if(isStunned || myBludgers <= 0) bludgerBtn.classList.add('disabled');
+ else bludgerBtn.classList.remove('disabled');
+}
+
+function startGame(){
+ offAll();
+ on('game','value',s=>{
+  const d=s.val();if(!d)return;
+  gates=d.gates||[];snitchPoints=d.snitchPoints||[];snitchLocation=d.snitchLocation;round=d.round||1;
+  const me=d.players&&d.players[playerKey];if(!me)return;
+  const oppKey=playerKey==='player1'?'player2':'player1';
+  const opp=d.players[oppKey];
+  myBludgers=me.bludgers||3;
+  stunEnd=me.stunEnd||0;
+  if(opp&&opp.pos)oppPos=[opp.pos.lat,opp.pos.lng];
+  const role=me.role;
+  
+  if(round !== lastKnownRound && round <= 2 && role === 'beater' && stunEnd > Date.now()){
+   notif('⏳ Вы оглушены на 3 минуты! Дайте охотнику убежать.');
+  }
+  lastKnownRound = round;
+  
+  document.getElementById('roleBadge').textContent=(round===3?'🔍 Искатель':(role==='hunter'?'🏃 Охотник':'🧙 Загонщик'))+' | '+currentUser;
+  document.getElementById('roundInfo').textContent='Раунд '+round;
+  document.getElementById('scoreInfo').textContent=(d.scores?d.scores.player1:0)+' : '+(d.scores?d.scores.player2:0);
+  
+  document.getElementById('panelRound').textContent=round;
+  document.getElementById('panelScore').textContent=(d.scores?d.scores.player1:0)+' : '+(d.scores?d.scores.player2:0);
+  document.getElementById('panelRole').textContent=role==='hunter'?'🏃 Охотник':'🧙 Загонщик';
+  document.getElementById('panelHouse').textContent=me.house||'—';
+  document.getElementById('bludgerCountLarge').textContent=myBludgers;
+  
+  updateActionBtn(role);
+  updateButtonsState();
+  
+  if(round < 4 && !me.ready) {
+    document.getElementById('roundReadyOverlay').classList.add('active');
+    const p1 = d.players.player1.ready;
+    const p2 = d.players.player2.ready;
+    document.getElementById('roundReadyStatus').textContent = `Раунд ${round}\nДима: ${p1?'✓':'✗'}\nМаксим: ${p2?'✓':'✗'}`;
+    document.getElementById('roundReadyBtn').style.display = 'block';
+    document.getElementById('roundReadyBtn').disabled = false;
+    document.getElementById('roundReadyBtn').textContent = 'Готов к раунду! 🧹';
+  } else {
+    document.getElementById('roundReadyOverlay').classList.remove('active');
+  }
+  
+  if(stunEnd>Date.now()){
+   const subText = document.getElementById('stunnedSub');
+   if(round <= 2 && role === 'beater' && (stunEnd - Date.now()) > (STUN_LEN - 5000)){
+    subText.textContent = '🏃 Охотник убегает! Ждите 3 минуты...';
+   } else {
+    subText.textContent = 'Вы оглушены бладжером!';
+   }
+   showStun();
+  } else {
+   document.getElementById('stunnedOverlay').classList.remove('active');
+  }
+  
+  if(!gameMap)initGameMap();
+  renderMap(d);
+  updateTimer(d.roundEnd);
+ });
+ show('gameScreen');
+ setTimeout(()=>{if(gameMap)gameMap.invalidateSize();},300);
+ if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];db.ref('game/players/'+playerKey+'/pos').set({lat:myPos[0],lng:myPos[1]});},e=>notif('Геолокация: '+e.message),{enableHighAccuracy:true});
+}
+
+function updateActionBtn(role){
+ const actionBtn = document.getElementById('panelActionBtn');
+ const actionText = document.getElementById('panelActionBtnText');
+ const catchBtn = document.getElementById('panelCatchBtn');
+
+ actionBtn.classList.remove('snitch', 'capturing', 'disabled');
+ catchBtn.classList.remove('charging', 'disabled');
+
+ if (round === 3) {
+  actionText.textContent = 'Снитч (30с)';
+  actionBtn.classList.add('snitch');
+  actionBtn.style.display = 'flex';
+  catchBtn.style.display = 'none';
+ } else if (role === 'hunter') {
+  actionText.textContent = 'Захват (30с)';
+  actionBtn.style.display = 'flex';
+  catchBtn.style.display = 'none';
+ } else {
+  actionText.textContent = '—';
+  actionBtn.style.display = 'none';
+  catchBtn.style.display = 'flex';
+ }
+}
+
+function initGameMap(){
+ setTimeout(()=>{
+  if(!gameMap){
+   gameMap=L.map('gameMap',{zoomControl:false}).setView([OMSK_LAT,OMSK_LNG],15);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(gameMap);
+   L.control.zoom({position:'topleft'}).addTo(gameMap);
+   addLegend(gameMap);
+  }
+  setTimeout(()=>{gameMap.invalidateSize();},200);
+ },100);
+}
+function addLegend(map){
+ const legend=L.control({position:'bottomleft'});
+ legend.onAdd=function(){
+  const div=L.DomUtil.create('div','legend');
+  div.innerHTML=`
+   <div class="legend-item"><div class="legend-color" style="background:#8b5a2b"></div>Ворота (100м)</div>
+   <div class="legend-item"><div class="legend-color" style="background:#c41e3a"></div>Гриффиндор (Дима)</div>
+   <div class="legend-item"><div class="legend-color" style="background:#2d5016"></div>Слизерин (Максим)</div>
+   <div class="legend-item"><div class="legend-color" style="background:#ffd700"></div>Снитч</div>
+  `;
+  return div;
+ };
+ legend.addTo(map);
+}
+function renderMap(d){
+ if(!gameMap)return;
+ gameMap.eachLayer(l=>{if(l instanceof L.CircleMarker||l instanceof L.Circle)gameMap.removeLayer(l);});
+ if(d.round<=2&&d.gates)d.gates.forEach(g=>{
+  L.circle([g.lat,g.lng],{radius:100,color:'#8b5a2b',fillOpacity:.1,fillColor:'#8b5a2b'}).addTo(gameMap);
+  L.circleMarker([g.lat,g.lng],{radius:10,color:'#8b5a2b',fillColor:g.captured?'#4a7c2e':'#8b5a2b',fillOpacity:0.9,weight:2.5}).addTo(gameMap);
+ });
+ if(d.round===3&&d.snitchPoints)d.snitchPoints.forEach(s=>{
+  if(!s.revealed)L.circleMarker([s.lat,s.lng],{radius:7,color:'#ffd700',fillColor:'#ffd700',fillOpacity:0.9,weight:2}).addTo(gameMap);
+ });
+ const me=d.players&&d.players[playerKey];
+ if(myPos&&me){
+  const color=playerKey==='player1'?'#c41e3a':'#2d5016';
+  L.circleMarker(myPos,{radius:12,color:color,fillColor:color,fillOpacity:0.9,weight:2.5}).addTo(gameMap);
+ }
+ const oppKey=playerKey==='player1'?'player2':'player1';
+ const showOpp=(d.round===3)||last3;
+ if(showOpp&&d.players&&d.players[oppKey]&&d.players[oppKey].pos){
+  const oppColor=oppKey==='player1'?'#c41e3a':'#2d5016';
+  L.circleMarker([d.players[oppKey].pos.lat,d.players[oppKey].pos.lng],{radius:12,color:oppColor,fillColor:oppColor,fillOpacity:0.9,weight:2.5}).addTo(gameMap);
+ }
+}
+
+function updateTimer(roundEnd){
+ if(timerInt)clearInterval(timerInt);
+ 
+ if(round===3){
+  document.getElementById('timerInfo').textContent='--:--';
+  document.getElementById('panelTimer').textContent='--:--';
+  return;
+ }
+ 
+ if(!roundEnd||roundEnd<=0){
+  document.getElementById('timerInfo').textContent='30:00';
+  document.getElementById('panelTimer').textContent='30:00';
+  return;
+ }
+ timerInt=setInterval(()=>{
+  const left=roundEnd-Date.now();
+  if(left<=0){
+   clearInterval(timerInt);
+   endRound();
+   return;
+  }
+  const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
+  const timeStr=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('timerInfo').textContent=timeStr;
+  document.getElementById('panelTimer').textContent=timeStr;
+  const wasLast=last3;last3=left<=3*60000;
+  if(last3&&!wasLast){
+   notif('Последние 3 минуты!');
+   db.ref('game').once('value',s=>renderMap(s.val()));
+  }
+  updateButtonsState();
+ },1000);
+}
+
+function endRound(){
+ db.ref('game').transaction(d=>{
+  if(!d||d.round!==round)return;
+  if(d.round>=3){d.round=4;return d;}
+  
+  let hunterKey=null;
+  if(d.players.player1.role==='hunter')hunterKey='player1';
+  else if(d.players.player2.role==='hunter')hunterKey='player2';
+  
+  if(hunterKey){
+   const capturedCount=d.gates.filter(g=>g.captured).length;
+   if(capturedCount>0){
+    d.scores[hunterKey]=(d.scores[hunterKey]||0)+(capturedCount*40);
+   }
+  }
+  
+  d.round++;
+  d.gates.forEach(g=>g.captured=false);
+  d.snitchPoints.forEach(s=>s.revealed=false);
+  
+  d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');
+  d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');
+  
+  const now=Date.now();
+  d.roundEnd=now+ROUND_LEN;
+  
+  if(d.round<=2){
+   const beaterKey=d.players.player1.role==='beater'?'player1':'player2';
+   d.players[beaterKey].stunEnd=now+STUN_LEN;
+  }
+  
+  d.players.player1.ready=false;
+  d.players.player2.ready=false;
+  
+  return d;
+ });
+}
+
+function togglePanel(){
+ panelOpen=!panelOpen;
+ const panel=document.getElementById('slidePanel');
+ if(panelOpen){
+  panel.classList.add('open');
+  document.getElementById('menuToggleBtn').style.display='none';
+  updateButtonsState();
+ }else{
+  closePanel();
+ }
+}
+function closePanel(){
+ panelOpen=false;
+ document.getElementById('slidePanel').classList.remove('open');
+ document.getElementById('menuToggleBtn').style.display='flex';
+}
+
+// ПРОСТЫЕ ОБРАБОТЧИКИ БЕЗ preventDefault
+function startAction(){
+ if(document.getElementById('panelActionBtn').classList.contains('disabled')){notif('Вы оглушены!');return;}
+ if(stunEnd>Date.now()){notif('Вы оглушены!');return;}
+ if(round===3){startSnitch();return;}
+ if(!myPos){notif('Ждём геолокацию...');return;}
+ if(actionInterval)return;
+ progress=0;
+ document.getElementById('panelActionBtn').classList.add('capturing');
+ actionInterval=setInterval(()=>{
+  if(!myPos){progress=0;return;}
+  let inZone=false;
+  gates.forEach(g=>{
+   if(!g.captured && dist(myPos,[g.lat,g.lng])<=100) inZone=true;
+  });
+  if(!inZone){progress=0;return;}
+  progress++;
+  const offset=314-(progress/30)*314;
+  document.getElementById('panelActionProgress').style.strokeDashoffset=offset;
+  if(progress>=30){doCapture();stopAction();}
+ },1000);
+}
+function stopAction(){
+ clearInterval(actionInterval);
+ actionInterval=null;
+ progress=0;
+ document.getElementById('panelActionBtn').classList.remove('capturing');
+ document.getElementById('panelActionProgress').style.strokeDashoffset=314;
+}
+
+function doCapture(){
+ db.ref('game').transaction(d=>{
+  if(!d)return;
+  for(let i=0;i<d.gates.length;i++){
+   if(!d.gates[i].captured && dist(myPos,[d.gates[i].lat,d.gates[i].lng])<=100){
+    d.gates[i].captured=true;
+    d.scores[playerKey]=(d.scores[playerKey]||0)+10;
+    notif('Мяч захвачен! +10');
+    return d;
+   }
+  }
+  return d;
+ });
+}
+
+function startSnitch(){
+ if(!myPos)return;
+ let idx=-1, nd=Infinity;
+ snitchPoints.forEach((s,i)=>{
+  if(s.revealed)return;
+  const dd=dist(myPos,[s.lat,s.lng]);
+  if(dd<nd){nd=dd;idx=i;}
+ });
+ if(idx<0||nd>50){notif('Подойди к точке!');return;}
+ if(actionInterval)return;
+ progress=0;
+ document.getElementById('panelActionBtn').classList.add('capturing');
+ actionInterval=setInterval(()=>{
+  if(!myPos){progress=0;return;}
+  if(dist(myPos,[snitchPoints[idx].lat,snitchPoints[idx].lng])>50){progress=0;return;}
+  progress++;
+  const offset=314-(progress/30)*314;
+  document.getElementById('panelActionProgress').style.strokeDashoffset=offset;
+  if(progress>=30){handleSnitch(idx);stopAction();}
+ },1000);
+}
+function handleSnitch(i){
+ db.ref('game').transaction(d=>{
+  if(!d)return;
+  const p=d.snitchPoints[i];
+  if(!p||p.revealed)return d;
+  p.revealed=true;
+  const isS=(snitchLocation.lat===p.lat && snitchLocation.lng===p.lng);
+  if(isS){
+   d.scores[playerKey]=(d.scores[playerKey]||0)+150;
+   d.round=4;
+   notif('СНИТЧ НАЙДЕН! +150 🏆');
+  } else {
+   notif('Пусто');
+  }
+  return d;
+ });
+}
+
+function startCatch(){
+ if(document.getElementById('panelCatchBtn').classList.contains('disabled')){notif('Вы оглушены!');return;}
+ if(stunEnd>Date.now()){notif('Вы оглушены!');return;}
+ if(catchInterval)return;
+ progress=0;
+ document.getElementById('panelCatchBtn').classList.add('charging');
+ catchInterval=setInterval(()=>{
+  if(!myPos || !oppPos){progress=0;return;}
+  if(dist(myPos,oppPos)>8){progress=0;return;}
+  progress++;
+  const offset=314-(progress/10)*314;
+  document.getElementById('panelCatchProgress').style.strokeDashoffset=offset;
+  if(progress>=10){doCatch();stopCatch();}
+ },1000);
+}
+function stopCatch(){
+ clearInterval(catchInterval);
+ catchInterval=null;
+ progress=0;
+ document.getElementById('panelCatchBtn').classList.remove('charging');
+ document.getElementById('panelCatchProgress').style.strokeDashoffset=314;
+}
+
+function doCatch(){
+ db.ref('game').transaction(d=>{
+  if(!d)return;
+  d.scores[playerKey]=(d.scores[playerKey]||0)+100;
+  d.round++;
+  d.gates.forEach(g=>g.captured=false);
+  d.snitchPoints.forEach(s=>s.revealed=false);
+  d.players.player1.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');
+  d.players.player2.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');
+  
+  const now=Date.now();
+  d.roundEnd=now+ROUND_LEN;
+  
+  if(d.round<=2){
+   const beaterKey=d.players.player1.role==='beater'?'player1':'player2';
+   d.players[beaterKey].stunEnd=now+STUN_LEN;
+  }
+  
+  d.players.player1.ready=false;
+  d.players.player2.ready=false;
+  notif('Пойман! +100 🎯');
+  return d;
+ });
+}
+
+function startBludgerLarge(){
+ if(document.getElementById('bludgerBtnLarge').classList.contains('disabled')){notif('Недоступно!');return;}
+ if(myBludgers<=0){notif('Нет зарядов!');return;}
+ if(stunEnd>Date.now()){notif('Вы оглушены!');return;}
+ if(bludgerInterval)return;
+ progress=0;
+ document.getElementById('bludgerBtnLarge').classList.add('charging');
+ bludgerInterval=setInterval(()=>{
+  progress++;
+  const offset=314-(progress/15)*314;
+  document.getElementById('bludgerProgressLarge').style.strokeDashoffset=offset;
+  if(progress>=15){useBludger();stopBludgerLarge();}
+ },1000);
+}
+function stopBludgerLarge(){
+ if(!bludgerInterval)return;
+ clearInterval(bludgerInterval);
+ bludgerInterval=null;
+ progress=0;
+ document.getElementById('bludgerBtnLarge').classList.remove('charging');
+ document.getElementById('bludgerProgressLarge').style.strokeDashoffset=314;
+}
+function useBludger(){
+ const oppKey=playerKey==='player1'?'player2':'player1';
+ db.ref('game').transaction(d=>{
+  if(!d)return;
+  if((d.players[playerKey].bludgers||0)<=0)return d;
+  d.players[playerKey].bludgers--;
+  d.players[oppKey].stunEnd=Date.now()+STUN_LEN;
+  myBludgers--;
+  document.getElementById('bludgerCountLarge').textContent=myBludgers;
+  notif('Бладжер! ⚡');
+  updateButtonsState();
+  return d;
+ });
+}
+
+function showStun(){
+ document.getElementById('stunnedOverlay').classList.add('active');
+ updateButtonsState();
+ const iv=setInterval(()=>{
+  const left=stunEnd-Date.now();
+  if(left<=0){
+   clearInterval(iv);
+   document.getElementById('stunnedOverlay').classList.remove('active');
+   updateButtonsState();
+   return;
+  }
+  const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
+  document.getElementById('stunnedTimer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+ },1000);
+}
+function dist(a,b){const R=6371000,dLat=(b[0]-a[0])*Math.PI/180,dLng=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function notif(t){const n=document.getElementById('notification');n.textContent=t;n.style.display='block';setTimeout(()=>n.style.display='none',3000);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function resetGame(){db.ref('game').remove();location.reload();}
+
+// ПРОСТЫЕ ОБРАБОТЧИКИ ЧЕРЕЗ pointer events
+document.addEventListener('DOMContentLoaded', function(){
+ const actionBtn = document.getElementById('panelActionBtn');
+ const catchBtn = document.getElementById('panelCatchBtn');
+ const bludgerBtn = document.getElementById('bludgerBtnLarge');
+ 
+ actionBtn.addEventListener('pointerdown', startAction);
+ actionBtn.addEventListener('pointerup', stopAction);
+ actionBtn.addEventListener('pointercancel', stopAction);
+ actionBtn.addEventListener('pointerleave', stopAction);
+ 
+ catchBtn.addEventListener('pointerdown', startCatch);
+ catchBtn.addEventListener('pointerup', stopCatch);
+ catchBtn.addEventListener('pointercancel', stopCatch);
+ catchBtn.addEventListener('pointerleave', stopCatch);
+ 
+ bludgerBtn.addEventListener('pointerdown', startBludgerLarge);
+ bludgerBtn.addEventListener('pointerup', stopBludgerLarge);
+ bludgerBtn.addEventListener('pointercancel', stopBludgerLarge);
+ bludgerBtn.addEventListener('pointerleave', stopBludgerLarge);
+});
+</script>
+</body>
+</html>
