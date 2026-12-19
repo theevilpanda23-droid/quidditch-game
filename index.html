@@ -40,9 +40,12 @@ input{width:100%;padding:13px;margin-bottom:10px;border:2px solid #8b5a2b;border
 .notif{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(139,90,43,.95);color:#f4e4c1;padding:12px 24px;border-radius:8px;font-size:14px;z-index:3000;display:none;max-width:90%;text-align:center}
 .rb{position:absolute;top:12px;right:12px;background:rgba(139,90,43,.9);color:#f4e4c1;padding:7px 12px;border-radius:8px;font-size:12px;z-index:1500;font-weight:bold}
 .st{font-size:15px;color:#8b5a2b;margin:8px 0;white-space:pre-line}
+#fbStatus{position:fixed;bottom:10px;left:10px;font-size:11px;color:#8b5a2b;background:rgba(255,248,230,.9);padding:4px 8px;border-radius:4px;z-index:4000}
 </style>
 </head>
 <body>
+<div id="fbStatus">🔌 Firebase: проверка...</div>
+
 <div id="loginScreen" class="screen active center">
 <div class="card">
 <h1>🏰 Квиддич в реальной жизни</h1>
@@ -102,13 +105,24 @@ input{width:100%;padding:13px;margin-bottom:10px;border:2px solid #8b5a2b;border
 </div>
 </div>
 <div class="notif" id="notification"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/firebase-database-compat.js"></script>
 <script>
+// Проверка загрузки Firebase
+if(typeof firebase==='undefined'){
+ document.getElementById('fbStatus').textContent='❌ Firebase не загружен!';
+ alert('Firebase не загрузился. Проверь интернет и обнови страницу (Ctrl+F5).');
+}else{
+ document.getElementById('fbStatus').textContent='🔌 Firebase: OK';
+}
+
 const firebaseConfig={apiKey:"AIzaSyDW9vZsRGCc0FtjzJedq5FyMJEfFNJUAyI",authDomain:"quidditch-game.firebaseapp.com",databaseURL:"https://quidditch-game-default-rtdb.firebaseio.com",projectId:"quidditch-game",storageBucket:"quidditch-game.firebasestorage.app",messagingSenderId:"939160281516",appId:"1:939160281516:web:d5aac701ac180e856b9a09"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
+console.log('Firebase initialized, DB URL:', firebaseConfig.databaseURL);
+
 const users={'Максим':'7777','Дима':'0212','мастер игры':'1234'};
 const houses=['Гриффиндор 🔴','Слизерин 🟢','Когтевран 🔵','Пуффендуй 🟡'];
 const ROUND_LEN=30*60*1000;
@@ -118,11 +132,13 @@ let myPos=null,oppPos=null,myHouse=null,currentMode=null;
 let actionInterval=null,bludgerInterval=null,catchInterval=null,progress=0;
 let myBludgers=3,stunEnd=0,round=1,timerInt=null,last3=false;
 let listeners=[];
-function on(ref,evt,cb){const r=db.ref(ref).on(evt,cb);listeners.push([ref,evt]);return r;}
-function offAll(){listeners.forEach(([r,e])=>{try{db.ref(r).off(e);}catch(x){}});listeners=[];}
+
+function on(ref,evt,cb){const r=db.ref(ref).on(evt,cb);listeners.push([ref,evt]);console.log('Subscribed:',ref,evt);return r;}
+function offAll(){listeners.forEach(([r,e])=>{try{db.ref(r).off(e);}catch(x){}});listeners=[];console.log('Unsubscribed all');}
+
 function login(){
  const u=document.getElementById('username').value,p=document.getElementById('password').value;
- if(users[u]&&users[u]===p){currentUser=u;playerKey=u==='Дима'?'player1':(u==='Максим'?'player2':null);show('oathScreen');}
+ if(users[u]&&users[u]===p){currentUser=u;playerKey=u==='Дима'?'player1':(u==='Максим'?'player2':null);console.log('Logged in as',u,'key:',playerKey);show('oathScreen');}
  else document.getElementById('loginError').style.display='block';
 }
 function logout(){
@@ -147,6 +163,8 @@ function acceptOath(){
  if(currentUser==='мастер игры'){initMasterMap();show('masterScreen');}
  else{show('waitingScreen');startWaiting();}
 }
+
+/* ===== МАСТЕР ===== */
 function initMasterMap(){
  show('masterScreen');
  setTimeout(()=>{
@@ -166,37 +184,58 @@ function allReady(){
  if(gates.length!==3){notif('Нужно 3 ворот!');return;}
  if(snitchPoints.length!==30){notif('Нужно 30 точек!');return;}
  snitchLocation=snitchPoints[Math.floor(Math.random()*snitchPoints.length)];
- db.ref('game').set({masterReady:true,gates,snitchPoints,snitchLocation,round:1,roundEnd:0,scores:{player1:0,player2:0},players:{player1:{name:'Дима',role:'hunter',ready:false,pos:null,bludgers:3,stunEnd:0},player2:{name:'Максим',role:'beater',ready:false,pos:null,bludgers:3,stunEnd:0}}});
- notif('Готово! Ждём игроков...');
+ const initData={masterReady:true,gates:JSON.parse(JSON.stringify(gates)),snitchPoints:JSON.parse(JSON.stringify(snitchPoints)),snitchLocation:JSON.parse(JSON.stringify(snitchLocation)),round:1,roundEnd:0,scores:{player1:0,player2:0},players:{player1:{name:'Дима',role:'hunter',ready:false,pos:null,bludgers:3,stunEnd:0},player2:{name:'Максим',role:'beater',ready:false,pos:null,bludgers:3,stunEnd:0}}};
+ db.ref('game').set(initData).then(()=>{console.log('Game created in Firebase');notif('Готово! Ждём игроков...');}).catch(e=>{console.error(e);notif('Ошибка: '+e.message);});
 }
+
+/* ===== ОЖИДАНИЕ ИГРОКА ===== */
 function startWaiting(){
+ console.log('startWaiting called');
  on('game','value',s=>{
-  const d=s.val();if(!d)return;
+  const d=s.val();console.log('Game data received:',d);
+  if(!d)return;
   if(d.masterReady){
    document.getElementById('waitingText').textContent='Мастер готов! Нажми кнопку:';
    document.getElementById('readyBtn').style.display='block';
-   const r1=d.players.player1.ready,r2=d.players.player2.ready;
+   const r1=d.players&&d.players.player1&&d.players.player1.ready;
+   const r2=d.players&&d.players.player2&&d.players.player2.ready;
    document.getElementById('waitingStatus').textContent='Дима: '+(r1?'✓':'✗')+'\nМаксим: '+(r2?'✓':'✗');
-   if(d.round>0&&d.roundEnd>0){offAll();startGame();}
+   // Игра стартует когда roundEnd > 0 (установлен после готовности обоих)
+   if(d.roundEnd&&d.roundEnd>0){console.log('Game starting!');offAll();startGame();}
   }
  });
 }
 function setReady(){
- db.ref('game/players/'+playerKey+'/ready').set(true);
- document.getElementById('readyBtn').disabled=true;
- document.getElementById('readyBtn').textContent='Ожидание соперника...';
+ console.log('setReady called by',currentUser);
+ db.ref('game/players/'+playerKey+'/ready').set(true).then(()=>{
+  document.getElementById('readyBtn').disabled=true;
+  document.getElementById('readyBtn').textContent='Ожидание соперника...';
+  // Проверяем, готовы ли оба — если да, запускаем таймер
+  db.ref('game/players').once('value').then(s=>{
+   const p=s.val();
+   if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
+    console.log('Both ready, starting timer');
+    db.ref('game/roundEnd').set(Date.now()+ROUND_LEN);
+   }
+  });
+ });
 }
+
+/* ===== СТАРТ ИГРЫ ===== */
 function startGame(){
  offAll();
- on('game','value',s=>{const d=s.val();if(!d)return;gates=d.gates;snitchPoints=d.snitchPoints;snitchLocation=d.snitchLocation;round=d.round;
-  const me=d.players[playerKey];const opp=d.players[playerKey==='player1'?'player2':'player1'];
-  myBludgers=me.bludgers;document.getElementById('bludgerCount').textContent=myBludgers;
+ console.log('startGame called');
+ on('game','value',s=>{const d=s.val();if(!d)return;gates=d.gates||[];snitchPoints=d.snitchPoints||[];snitchLocation=d.snitchLocation;round=d.round||1;
+  const me=d.players&&d.players[playerKey];if(!me)return;
+  const oppKey=playerKey==='player1'?'player2':'player1';
+  const opp=d.players[oppKey];
+  myBludgers=me.bludgers||3;document.getElementById('bludgerCount').textContent=myBludgers;
   stunEnd=me.stunEnd||0;
-  if(opp.pos)oppPos=[opp.pos.lat,opp.pos.lng];
+  if(opp&&opp.pos)oppPos=[opp.pos.lat,opp.pos.lng];
   const role=me.role;
   document.getElementById('roleBadge').textContent=(round===3?'🔍 Искатель':(role==='hunter'?'🏃 Охотник':'🧙 Загонщик'))+' | '+currentUser+' | '+myHouse;
   document.getElementById('roundInfo').textContent='Раунд '+round;
-  document.getElementById('scoreInfo').textContent=d.scores.player1+' : '+d.scores.player2;
+  document.getElementById('scoreInfo').textContent=(d.scores?d.scores.player1:0)+' : '+(d.scores?d.scores.player2:0);
   document.getElementById('catchBtn').style.display=(round<=2&&role==='beater')?'flex':'none';
   updateActionBtn(role);
   if(stunEnd>Date.now())showStun();else document.getElementById('stunnedOverlay').classList.remove('active');
@@ -223,17 +262,17 @@ function initGameMap(){
 function renderMap(d){
  if(!gameMap)return;
  gameMap.eachLayer(l=>{if(l instanceof L.Marker||l instanceof L.Circle)gameMap.removeLayer(l);});
- if(d.round<=2)d.gates.forEach(g=>{L.circle([g.lat,g.lng],{radius:150,color:'#8b5a2b',fillOpacity:.1}).addTo(gameMap);L.marker([g.lat,g.lng],{icon:L.divIcon({html:g.captured?'✅':'🥅',iconSize:[28,28]})}).addTo(gameMap);});
- if(d.round===3)d.snitchPoints.forEach(s=>{if(!s.revealed)L.marker([s.lat,s.lng],{icon:L.divIcon({html:'⚪',iconSize:[18,18]})}).addTo(gameMap);});
- const me=d.players[playerKey];
- if(myPos)L.marker(myPos,{icon:L.divIcon({html:me.role==='hunter'?'🏃':'🧙',iconSize:[30,30]})}).addTo(gameMap);
+ if(d.round<=2&&d.gates)d.gates.forEach(g=>{L.circle([g.lat,g.lng],{radius:150,color:'#8b5a2b',fillOpacity:.1}).addTo(gameMap);L.marker([g.lat,g.lng],{icon:L.divIcon({html:g.captured?'✅':'🥅',iconSize:[28,28]})}).addTo(gameMap);});
+ if(d.round===3&&d.snitchPoints)d.snitchPoints.forEach(s=>{if(!s.revealed)L.marker([s.lat,s.lng],{icon:L.divIcon({html:'⚪',iconSize:[18,18]})}).addTo(gameMap);});
+ const me=d.players&&d.players[playerKey];
+ if(myPos&&me)L.marker(myPos,{icon:L.divIcon({html:me.role==='hunter'?'🏃':'🧙',iconSize:[30,30]})}).addTo(gameMap);
  const oppKey=playerKey==='player1'?'player2':'player1';
  const showOpp=(d.round===3)||last3;
- if(showOpp&&d.players[oppKey].pos)L.marker([d.players[oppKey].pos.lat,d.players[oppKey].pos.lng],{icon:L.divIcon({html:'👤',iconSize:[30,30]})}).addTo(gameMap);
+ if(showOpp&&d.players&&d.players[oppKey]&&d.players[oppKey].pos)L.marker([d.players[oppKey].pos.lat,d.players[oppKey].pos.lng],{icon:L.divIcon({html:'👤',iconSize:[30,30]})}).addTo(gameMap);
 }
 function updateTimer(roundEnd){
  if(timerInt)clearInterval(timerInt);
- if(!roundEnd)return;
+ if(!roundEnd||roundEnd<=0)return;
  timerInt=setInterval(()=>{
   const left=roundEnd-Date.now();
   if(left<=0){clearInterval(timerInt);if(playerKey==='player1')endRound();return;}
@@ -253,8 +292,11 @@ function endRound(){
   d.roundEnd=Date.now()+ROUND_LEN;return d;
  });
 }
+
+/* ===== МЕХАНИКИ ===== */
 function startAction(ev){ev.preventDefault();if(stunEnd>Date.now())return;
  if(round===3){startSnitch();return;}
+ if(!myPos){notif('Ждём геолокацию...');return;}
  progress=0;document.getElementById('actionBtn').classList.add('capturing');
  actionInterval=setInterval(()=>{
   if(!myPos){progress=0;return;}
@@ -267,7 +309,7 @@ function startAction(ev){ev.preventDefault();if(stunEnd>Date.now())return;
 function stopAction(){clearInterval(actionInterval);actionInterval=null;progress=0;document.getElementById('actionBtn').classList.remove('capturing');}
 function doCapture(){
  db.ref('game').transaction(d=>{
-  if(!d)return;for(let i=0;i<d.gates.length;i++){if(!d.gates[i].captured&&dist(myPos,[d.gates[i].lat,d.gates[i].lng])<=150){d.gates[i].captured=true;const cnt=d.gates.filter(g=>g.captured).length;d.scores[playerKey]+=cnt*40;notif('Мяч захвачен! +'+(cnt*40));return d;}}
+  if(!d)return;for(let i=0;i<d.gates.length;i++){if(!d.gates[i].captured&&dist(myPos,[d.gates[i].lat,d.gates[i].lng])<=150){d.gates[i].captured=true;const cnt=d.gates.filter(g=>g.captured).length;d.scores[playerKey]=(d.scores[playerKey]||0)+cnt*40;notif('Мяч захвачен! +'+(cnt*40));return d;}}
   return d;
  });
 }
@@ -287,7 +329,7 @@ function handleSnitch(i){
   if(!d)return;const p=d.snitchPoints[i];if(!p||p.revealed)return d;
   p.revealed=true;
   const isS=(snitchLocation.lat===p.lat&&snitchLocation.lng===p.lng);
-  if(isS){d.scores[playerKey]+=150;d.round=4;notif('СНИТЧ НАЙДЕН! +150 🏆');}else notif('Пусто');
+  if(isS){d.scores[playerKey]=(d.scores[playerKey]||0)+150;d.round=4;notif('СНИТЧ НАЙДЕН! +150 🏆');}else notif('Пусто');
   return d;
  });
 }
@@ -301,7 +343,7 @@ function startCatch(ev){ev.preventDefault();if(stunEnd>Date.now())return;
 }
 function stopCatch(){clearInterval(catchInterval);catchInterval=null;progress=0;document.getElementById('catchBtn').classList.remove('charging');}
 function doCatch(){
- db.ref('game').transaction(d=>{if(!d)return;d.scores[playerKey]+=100;d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);d.players.player1.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');d.players.player2.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');d.roundEnd=Date.now()+ROUND_LEN;notif('Пойман! +100 🎯');return d;});
+ db.ref('game').transaction(d=>{if(!d)return;d.scores[playerKey]=(d.scores[playerKey]||0)+100;d.round++;d.gates.forEach(g=>g.captured=false);d.snitchPoints.forEach(s=>s.revealed=false);d.players.player1.role=d.round===3?'hunter':(d.round===2?'beater':'hunter');d.players.player2.role=d.round===3?'hunter':(d.round===2?'hunter':'beater');d.roundEnd=Date.now()+ROUND_LEN;notif('Пойман! +100 🎯');return d;});
 }
 function startBludger(ev){ev.preventDefault();if(myBludgers<=0||stunEnd>Date.now())return;
  progress=0;document.getElementById('bludgerBtn').classList.add('charging');
@@ -310,7 +352,7 @@ function startBludger(ev){ev.preventDefault();if(myBludgers<=0||stunEnd>Date.now
 function stopBludger(){clearInterval(bludgerInterval);bludgerInterval=null;progress=0;document.getElementById('bludgerBtn').classList.remove('charging');}
 function useBludger(){
  const oppKey=playerKey==='player1'?'player2':'player1';
- db.ref('game').transaction(d=>{if(!d)return;if(d.players[playerKey].bludgers<=0)return d;d.players[playerKey].bludgers--;d.players[oppKey].stunEnd=Date.now()+180000;notif('Бладжер! ⚡');return d;});
+ db.ref('game').transaction(d=>{if(!d)return;if((d.players[playerKey].bludgers||0)<=0)return d;d.players[playerKey].bludgers--;d.players[oppKey].stunEnd=Date.now()+180000;notif('Бладжер! ⚡');return d;});
 }
 function showStun(){
  document.getElementById('stunnedOverlay').classList.add('active');
