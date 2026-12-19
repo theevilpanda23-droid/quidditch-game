@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Квиддич в реальной жизни</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Georgia',serif;background:#f4e4c1;color:#3d2817;overflow:hidden;user-select:none}
+.screen{display:none;width:100vw;height:100vh;position:relative;flex-direction:column}
+.screen.active{display:flex}
+.back-btn{position:absolute;top:15px;left:15px;width:45px;height:45px;background:rgba(139,90,43,.9);color:#f4e4c1;border:2px solid #5a3a1a;border-radius:50%;font-size:22px;cursor:pointer;z-index:1500;display:flex;align-items:center;justify-content:center}
+#loginScreen,#oathScreen,#waitingScreen,#resultsScreen{justify-content:center;align-items:center;background:linear-gradient(135deg,#f4e4c1,#e6d4a8)}
+.card{background:rgba(255,248,230,.95);border:3px solid #8b5a2b;border-radius:15px;padding:40px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center;max-width:420px;width:90%}
+h1{font-size:26px;color:#5a3a1a;margin-bottom:25px}
+input{width:100%;padding:14px;margin-bottom:12px;border:2px solid #8b5a2b;border-radius:8px;background:rgba(255,255,255,.8);font-size:16px;font-family:'Georgia',serif}
+.btn{width:100%;padding:14px;background:#8b5a2b;color:#f4e4c1;border:none;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer;font-family:'Georgia',serif;margin-top:5px}
+.btn:active{transform:scale(.97)}
+.btn.green{background:#2d5016}
+.btn:disabled{background:#999}
+.err{color:#c41e3a;font-size:14px;margin-top:10px;display:none}
+.master-controls{background:rgba(255,248,230,.95);padding:12px;border-bottom:2px solid #8b5a2b;display:flex;gap:8px;flex-wrap:wrap;z-index:1000}
+.mbtn{padding:9px 14px;background:#8b5a2b;color:#f4e4c1;border:none;border-radius:5px;cursor:pointer;font-family:'Georgia',serif;font-size:13px}
+.mbtn.active{background:#c41e3a}
+.mbtn.green{background:#2d5016;font-weight:bold}
+#masterMap,#gameMap{flex:1;width:100%;height:100%;z-index:1}
+.game-header{background:rgba(139,90,43,.95);color:#f4e4c1;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;z-index:1000;border-bottom:2px solid #5a3a1a;padding-left:70px}
+.game-timer{font-size:22px;font-weight:bold;color:#ffd700}
+.game-controls{background:rgba(255,248,230,.95);padding:15px;border-top:2px solid #8b5a2b;display:flex;gap:15px;justify-content:center;z-index:1000}
+.cbtn{width:80px;height:80px;border-radius:50%;border:3px solid #8b5a2b;background:#f4e4c1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;position:relative;font-family:'Georgia',serif;text-align:center;line-height:1.2}
+.cbtn.capturing{background:#ffd700}
+.cbtn.charging{background:#c41e3a;color:white}
+.cbtn.catch{background:#c41e3a;color:white}
+.cbtn.snitch{background:#ffd700;color:#5a3a1a}
+.stunned{display:none;position:fixed;inset:0;background:rgba(60,60,60,.85);z-index:2000;justify-content:center;align-items:center;flex-direction:column}
+.stunned.active{display:flex}
+.stunned h2{font-size:32px;color:#c41e3a;margin-bottom:20px}
+.stunned .t{font-size:48px;color:#ffd700;font-weight:bold}
+.notif{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(139,90,43,.95);color:#f4e4c1;padding:14px 28px;border-radius:8px;font-size:15px;z-index:3000;display:none;max-width:90%;text-align:center}
+.role-badge{position:absolute;top:15px;right:15px;background:rgba(139,90,43,.9);color:#f4e4c1;padding:8px 14px;border-radius:8px;font-size:13px;z-index:1500;font-weight:bold}
+.progress-ring{position:absolute;top:-3px;left:-3px;width:86px;height:86px;pointer-events:none}
+.progress-ring circle{fill:none;stroke-width:3}
+.progress-ring .bg{stroke:rgba(139,90,43,.3)}
+.progress-ring .progress{stroke:#8b5a2b;stroke-dasharray:251;stroke-dashoffset:251;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s linear}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="screen active">
+<div class="card">
+<h1>🏰 Квиддич в реальной жизни</h1>
+<input type="text" id="username" placeholder="Имя: Дима / Максим / мастер игры">
+<input type="password" id="password" placeholder="Пароль">
+<button class="btn" onclick="login()">Войти</button>
+<div class="err" id="loginError">Неверное имя или пароль</div>
+</div>
+</div>
+
+<div id="oathScreen" class="screen">
+<button class="back-btn" onclick="logout()">←</button>
+<div class="card">
+<p style="font-size:22px;font-style:italic;margin-bottom:25px;color:#5a3a1a">"Я торжественно клянусь, что намерен только шалить..."</p>
+<button class="btn" onclick="acceptOath()">Клянусь! ✨</button>
+</div>
+</div>
+
+<div id="waitingScreen" class="screen">
+<button class="back-btn" onclick="logout()">←</button>
+<div class="card">
+<p id="waitingText" style="font-size:18px;margin-bottom:20px">Ожидание мастера игры...</p>
+<div id="waitingStatus" style="font-size:14px;color:#8b5a2b;margin:10px 0;white-space:pre-line"></div>
+<button class="btn green" id="readyBtn" style="display:none" onclick="setReady()">Готов к игре! 🧹</button>
+</div>
+</div>
+
+<div id="masterScreen" class="screen">
+<button class="back-btn" onclick="logout()">←</button>
+<div style="background:rgba(139,90,43,.9);color:#f4e4c1;padding:12px;text-align:center;font-weight:bold">🎮 Мастер игры</div>
+<div class="master-controls">
+<button class="mbtn" id="gateModeBtn" onclick="setMode('gate')">Ворота (0/3)</button>
+<button class="mbtn" id="snitchModeBtn" onclick="setMode('snitch')">Снитч (0/30)</button>
+<button class="mbtn" onclick="clearPoints()">Очистить</button>
+<button class="mbtn green" onclick="allReady()">Все готово!</button>
+</div>
+<div id="masterMap"></div>
+</div>
+
+<div id="gameScreen" class="screen">
+<button class="back-btn" onclick="logout()">←</button>
+<div class="role-badge" id="roleBadge"></div>
+<div class="game-header">
+<div><div id="roundInfo" style="font-weight:bold">Раунд 1</div><div id="scoreInfo">0 : 0</div></div>
+<div class="game-timer" id="timerInfo">30:00</div>
+</div>
+<div id="gameMap"></div>
+<div class="game-controls">
+<button class="cbtn" id="actionBtn" onmousedown="startAction()" onmouseup="stopAction()" ontouchstart="startAction()" ontouchend="stopAction()">
+<svg class="progress-ring"><circle class="bg" cx="43" cy="43" r="40"/><circle class="progress" cx="43" cy="43" r="40" id="actionProgress"/></svg>
+<span id="actionBtnText">Захват</span>
+</button>
+<button class="cbtn" id="bludgerBtn" onmousedown="startBludger()" onmouseup="stopBludger()" ontouchstart="startBludger()" ontouchend="stopBludger()">
+<span>Бладжер<br><span id="bludgerCount">3</span></span>
+</button>
+<button class="cbtn catch" id="catchBtn" style="display:none" onclick="catchOpponent()">
+<span>Пойман!</span>
+</button>
+</div>
+</div>
+
+<div class="stunned" id="stunnedOverlay">
+<h2>⚡ Оглушён! ⚡</h2>
+<div class="t" id="stunnedTimer">3:00</div>
+</div>
+
+<div id="resultsScreen" class="screen">
+<div class="card">
+<h1>🏆 Игра окончена!</h1>
+<div id="finalScores" style="font-size:22px;margin-bottom:20px"></div>
+<div id="winnerText" style="font-size:26px;color:#2d5016;font-weight:bold;margin-bottom:25px"></div>
+<button class="btn" onclick="resetGame()">Новая игра</button>
+</div>
+</div>
+
+<div class="notif" id="notification"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const users={'Максим':'7777','Дима':'0212','мастер игры':'1234'};
+const houses=['Гриффиндор 🔴','Слизерин 🟢','Когтевран 🔵','Пуффендуй 🟡'];
+
+let currentUser=null,currentRole=null,masterMap=null,gameMap=null;
+let gates=[],snitchPoints=[],snitchLocation=null;
+let currentRound=1,scores={player1:0,player2:0};
+let gameTimer=1800,timerInterval=null,actionInterval=null,actionProgress=0;
+let bludgerCharges=3,isStunned=false,stunnedTimer=0,stunnedInterval=null;
+let playerMarkers={},gateMarkers=[],snitchMarkers=[],currentMode=null,myHouse=null;
+let bludgerChargeInterval=null,myPos=null;
+let masterReady=false,playersReady={};
+
+function login(){
+  const u=document.getElementById('username').value;
+  const p=document.getElementById('password').value;
+  if(users[u]&&users[u]===p){
+    currentUser=u;
+    currentRole=u==='мастер игры'?'master':'player';
+    show('oathScreen');
+  }else document.getElementById('loginError').style.display='block';
+}
+
+function logout(){
+  if(!confirm('Выйти из аккаунта?'))return;
+  clearAllIntervals();
+  if(masterMap){masterMap.remove();masterMap=null;}
+  if(gameMap){gameMap.remove();gameMap=null;}
+  playerMarkers={};gateMarkers=[];snitchMarkers=[];
+  document.getElementById('stunnedOverlay').classList.remove('active');
+  document.getElementById('username').value='';
+  document.getElementById('password').value='';
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('readyBtn').style.display='none';
+  document.getElementById('readyBtn').disabled=false;
+  document.getElementById('readyBtn').textContent='Готов к игре! 🧹';
+  document.getElementById('waitingText').textContent='Ожидание мастера игры...';
+  document.getElementById('waitingStatus').textContent='';
+  show('loginScreen');
+}
+
+function clearAllIntervals(){
+  [timerInterval,actionInterval,stunnedInterval,bludgerChargeInterval].forEach(i=>{if(i)clearInterval(i);});
+  timerInterval=actionInterval=stunnedInterval=bludgerChargeInterval=null;
+}
+
+function acceptOath(){
+  myHouse=houses[Math.floor(Math.random()*houses.length)];
+  notif('Ты играешь за '+myHouse+'!');
+  if(currentRole==='master'){
+    setTimeout(()=>{initMasterMap();show('masterScreen');},100);
+  }else{
+    show('waitingScreen');
+    if(masterReady){
+      document.getElementById('waitingText').textContent='Мастер готов! Нажми кнопку:';
+      document.getElementById('readyBtn').style.display='block';
+    }
+  }
+}
+
+function setReady(){
+  playersReady[currentUser]=true;
+  document.getElementById('readyBtn').disabled=true;
+  document.getElementById('readyBtn').textContent='Ожидание...';
+  checkAllReady();
+}
+
+function checkAllReady(){
+  const d=playersReady['Дима']?'✓':'✗';
+  const m=playersReady['Максим']?'✓':'✗';
+  document.getElementById('waitingStatus').textContent=`Дима: ${d}\nМаксим: ${m}`;
+  if(playersReady['Дима']&&playersReady['Максим']){
+    notif('Все готовы! Игра начинается...');
+    setTimeout(()=>{initGame();show('gameScreen');},1500);
+  }
+}
+
+function initMasterMap(){
+  show('masterScreen');
+  setTimeout(()=>{
+    if(!masterMap){
+      masterMap=L.map('masterMap').setView([55.7558,37.6173],15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(masterMap);
+      masterMap.on('click',e=>{
+        if(currentMode==='gate'&&gates.length<3)addGate(e.latlng);
+        else if(currentMode==='snitch'&&snitchPoints.length<30)addSnitchPoint(e.latlng);
+      });
+    }
+    setTimeout(()=>masterMap.invalidateSize(),100);
+  },100);
+}
+
+function setMode(m){currentMode=m;document.getElementById('gateModeBtn').classList.toggle('active',m==='gate');document.getElementById('snitchModeBtn').classList.toggle('active',m==='snitch');}
+
+function addGate(l){
+  L.marker([l.lat,l.lng],{icon:L.divIcon({html:'🥅',iconSize:[30,30]})}).addTo(masterMap);
+  gates.push({lat:l.lat,lng:l.lng,captured:false});
+  document.getElementById('gateModeBtn').textContent=`Ворота (${gates.length}/3)`;
+  if(gates.length===3)setMode(null);
+}
+
+function addSnitchPoint(l){
+  L.marker([l.lat,l.lng],{icon:L.divIcon({html:'⚪',iconSize:[15,15]})}).addTo(masterMap);
+  snitchPoints.push({lat:l.lat,lng:l.lng,revealed:false});
+  document.getElementById('snitchModeBtn').textContent=`Снитч (${snitchPoints.length}/30)`;
+  if(snitchPoints.length===30)setMode(null);
+}
+
+function clearPoints(){gates=[];snitchPoints=[];snitchLocation=null;if(masterMap)masterMap.eachLayer(l=>{if(l instanceof L.Marker)masterMap.removeLayer(l);});document.getElementById('gateModeBtn').textContent='Ворота (0/3)';document.getElementById('snitchModeBtn').textContent='Снитч (0/30)';}
+
+function allReady(){
+  if(gates.length!==3){notif('Нужно 3 ворот!');return;}
+  if(snitchPoints.length!==30){notif('Нужно 30 точек!');return;}
+  snitchLocation=snitchPoints[Math.floor(Math.random()*snitchPoints.length)];
+  masterReady=true;
+  localStorage.setItem('qg_masterReady','true');
+  notif('Готово! Игроки могут заходить.');
+}
+
+function initGame(){
+  currentRound=1;scores={player1:0,player2:0};gameTimer=1800;bludgerCharges=3;isStunned=false;
+  gates.forEach(g=>g.captured=false);
+  snitchPoints.forEach(s=>s.revealed=false);
+  currentRole=currentUser==='Дима'?'hunter':'beater';
+  
+  show('gameScreen');
+  setTimeout(()=>{
+    if(!gameMap){
+      gameMap=L.map('gameMap').setView([55.7558,37.6173],16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(gameMap);
+    }
+    gameMap.eachLayer(l=>{if(l instanceof L.Marker||l instanceof L.Circle)gameMap.removeLayer(l);});
+    gateMarkers=[];snitchMarkers=[];playerMarkers={};
+    
+    gates.forEach(g=>{
+      L.circle([g.lat,g.lng],{radius:150,color:'#8b5a2b',fillOpacity:.1}).addTo(gameMap);
+      L.marker([g.lat,g.lng],{icon:L.divIcon({html:'🥅',iconSize:[30,30]})}).addTo(gameMap);
+    });
+    
+    updateActionBtn();
+    document.getElementById('roleBadge').textContent=(currentRole==='hunter'?'🏃 Охотник':'🧙 Загонщик')+' | '+myHouse;
+    document.getElementById('catchBtn').style.display=currentRole==='beater'?'flex':'none';
+    updateScore();
+    document.getElementById('roundInfo').textContent='Раунд '+currentRound;
+    
+    if(navigator.geolocation){
+      navigator.geolocation.watchPosition(updatePos,(err)=>{notif('Геолокация: '+err.message);},{enableHighAccuracy:true});
+    }
+    
+    startTimer();
+    setTimeout(()=>gameMap.invalidateSize(),200);
+  },100);
+}
+
+function updateActionBtn(){
+  const btn=document.getElementById('actionBtn');
+  const txt=document.getElementById('actionBtnText');
+  btn.className='cbtn';
+  if(currentRound===3){
+    txt.textContent='Снитч';
+    btn.classList.add('snitch');
+  }else if(currentRole==='hunter'){
+    txt.textContent='Захват';
+  }else{
+    txt.textContent='—';
+    btn.style.display='none';
+    return;
+  }
+  btn.style.display='flex';
+}
+
+function updatePos(p){
+  myPos=[p.coords.latitude,p.coords.longitude];
+  if(playerMarkers[currentUser])playerMarkers[currentUser].setLatLng(myPos);
+  else playerMarkers[currentUser]=L.marker(myPos,{icon:L.divIcon({html:currentRole==='hunter'?'🏃':'🧙',iconSize:[30,30]})}).addTo(gameMap);
+}
+
+function startTimer(){
+  if(timerInterval)clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    gameTimer--;
+    const m=Math.floor(gameTimer/60),s=gameTimer%60;
+    document.getElementById('timerInfo').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(gameTimer<=0)endRound();
+  },1000);
+}
+
+function startAction(){
+  if(isStunned)return;
+  if(currentRound===3){
+    startSnitchCapture();
+    return;
+  }
+  if(currentRole!=='hunter')return;
+  actionProgress=0;
+  const b=document.getElementById('actionBtn');b.classList.add('capturing');
+  actionInterval=setInterval(()=>{
+    actionProgress++;
+    const progress=(actionProgress/30)*251;
+    document.getElementById('actionProgress').style.strokeDashoffset=251-progress;
+    if(actionProgress>=30){doCapture();stopAction();}
+  },1000);
+}
+
+function stopAction(){clearInterval(actionInterval);actionInterval=null;actionProgress=0;document.getElementById('actionBtn').classList.remove('capturing');document.getElementById('actionProgress').style.strokeDashoffset=251;}
+
+function doCapture(){
+  if(currentRole!=='hunter'||!myPos)return;
+  for(let i=0;i<gates.length;i++){
+    if(gates[i].captured)continue;
+    const d=dist(myPos,[gates[i].lat,gates[i].lng]);
+    if(d<=150){
+      gates[i].captured=true;
+      const cnt=gates.filter(g=>g.captured).length;
+      const pts=cnt*40;
+      scores[currentUser==='Дима'?'player1':'player2']+=pts;
+      updateScore();notif('Мяч захвачен! +'+pts);
+      return;
+    }
+  }
+  notif('Не в зоне ворот!');
+}
+
+function dist(a,b){const R=6371000,dLat=(b[0]-a[0])*Math.PI/180,dLng=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+
+function startSnitchCapture(){
+  if(!myPos)return;
+  let nearestIdx=-1,nearestDist=Infinity;
+  snitchPoints.forEach((s,i)=>{
+    if(s.revealed)return;
+    const d=dist(myPos,[s.lat,s.lng]);
+    if(d<nearestDist){nearestDist=d;nearestIdx=i;}
+  });
+  
+  if(nearestIdx===-1||nearestDist>50){notif('Подойди ближе к точке!');return;}
+  
+  actionProgress=0;
+  const b=document.getElementById('actionBtn');b.classList.add('capturing');
+  actionInterval=setInterval(()=>{
+    actionProgress++;
+    const progress=(actionProgress/30)*251;
+    document.getElementById('actionProgress').style.strokeDashoffset=251-progress;
+    if(actionProgress>=30){
+      handleSnitchCapture(nearestIdx);
+      stopAction();
+    }
+  },1000);
+}
+
+function handleSnitchCapture(pointIndex){
+  const point=snitchPoints[pointIndex];
+  if(!point||point.revealed)return;
+  
+  const isSnitch=(snitchLocation.lat===point.lat&&snitchLocation.lng===point.lng);
+  point.revealed=true;
+  
+  if(snitchMarkers[pointIndex]){gameMap.removeLayer(snitchMarkers[pointIndex]);}
+  snitchMarkers[pointIndex]=L.marker([point.lat,point.lng],{icon:L.divIcon({html:isSnitch?'🏆':'⚫',iconSize:[25,25]})}).addTo(gameMap);
+  
+  if(isSnitch){
+    scores[currentUser==='Дима'?'player1':'player2']+=150;
+    updateScore();
+    notif('Снитч найден! +150 очков! 🏆');
+    setTimeout(()=>endGame(),2000);
+  }else{
+    notif('Это не снитч');
+  }
+}
+
+function startBludger(){
+  if(bludgerCharges<=0||isStunned)return;
+  const b=document.getElementById('bludgerBtn');b.classList.add('charging');
+  let p=0;
+  bludgerChargeInterval=setInterval(()=>{p++;if(p>=15){clearInterval(bludgerChargeInterval);useBludger();b.classList.remove('charging');}},1000);
+}
+function stopBludger(){clearInterval(bludgerChargeInterval);document.getElementById('bludgerBtn').classList.remove('charging');}
+
+function useBludger(){
+  bludgerCharges--;document.getElementById('bludgerCount').textContent=bludgerCharges;
+  isStunned=true;stunnedTimer=180;
+  document.getElementById('stunnedOverlay').classList.add('active');
+  if(stunnedInterval)clearInterval(stunnedInterval);
+  stunnedInterval=setInterval(()=>{
+    stunnedTimer--;
+    const m=Math.floor(stunnedTimer/60),s=stunnedTimer%60;
+    document.getElementById('stunnedTimer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(stunnedTimer<=0){clearInterval(stunnedInterval);isStunned=false;document.getElementById('stunnedOverlay').classList.remove('active');}
+  },1000);
+  notif('Бладжер использован! ⚡');
+}
+
+function catchOpponent(){
+  if(currentRole!=='beater')return;
+  notif('Охотник пойман! +100 очков 🎯');
+  scores[currentUser==='Дима'?'player1':'player2']+=100;
+  updateScore();
+  setTimeout(()=>endRound(),2000);
+}
+
+function updateScore(){document.getElementById('scoreInfo').textContent=`${scores.player1} : ${scores.player2}`;}
+
+function endRound(){
+  clearAllIntervals();
+  currentRound++;
+  if(currentRound>3){endGame();return;}
+  currentRole=currentRole==='hunter'?'beater':'hunter';
+  gameTimer=1800;gates.forEach(g=>g.captured=false);
+  document.getElementById('roundInfo').textContent='Раунд '+currentRound;
+  document.getElementById('roleBadge').textContent=(currentRole==='hunter'?'🏃 Охотник':'🧙 Загонщик')+' | '+myHouse;
+  document.getElementById('catchBtn').style.display=currentRole==='beater'?'flex':'none';
+  updateActionBtn();
+  notif('Раунд '+currentRound+'! Роли поменялись');
+  startTimer();
+}
+
+function endGame(){
+  clearAllIntervals();
+  document.getElementById('finalScores').innerHTML=`Дима: ${scores.player1}<br>Максим: ${scores.player2}`;
+  document.getElementById('winnerText').textContent=scores.player1>scores.player2?'🏆 Дима победил!':scores.player2>scores.player1?'🏆 Максим победил!':'🤝 Ничья!';
+  show('resultsScreen');
+}
+
+function resetGame(){location.reload();}
+
+function notif(t){const n=document.getElementById('notification');n.textContent=t;n.style.display='block';setTimeout(()=>n.style.display='none',3000);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+</script>
+</body>
+</html>
