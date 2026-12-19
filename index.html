@@ -25,23 +25,23 @@ input{width:100%;padding:10px;margin-bottom:8px;border:2px solid #8b5a2b;border-
 .mbtn.active{background:#c41e3a}
 .mbtn.green{background:#2d5016;font-weight:bold}
 
-/* Игровой экран: фиксированные высоты */
-#gameScreen{height:100vh}
-.gh{background:rgba(139,90,43,.95);color:#f4e4c1;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;z-index:1000;border-bottom:2px solid #5a3a1a;padding-left:48px;font-size:11px;flex-shrink:0;height:42px}
+/* Игровой экран: явные высоты */
+#gameScreen{height:100vh;position:relative}
+.gh{background:rgba(139,90,43,.95);color:#f4e4c1;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;z-index:1000;border-bottom:2px solid #5a3a1a;padding-left:48px;font-size:11px;height:42px;position:absolute;top:0;left:0;right:0}
 .gt{font-size:16px;font-weight:bold;color:#ffd700;min-width:50px;text-align:right}
-#gameMap{flex:1;width:100%;min-height:0;z-index:1}
-.gc{background:rgba(255,248,230,.95);padding:8px;border-top:2px solid #8b5a2b;display:flex;gap:8px;justify-content:center;z-index:1000;flex-shrink:0;height:80px;align-items:center}
+#gameMap{position:absolute;top:42px;left:0;right:0;bottom:80px;z-index:1}
+.gc{background:rgba(255,248,230,.95);padding:8px;border-top:2px solid #8b5a2b;display:flex;gap:8px;justify-content:center;z-index:1000;height:80px;align-items:center;position:absolute;bottom:0;left:0;right:0}
 .cbtn{width:60px;height:60px;border-radius:50%;border:2px solid #8b5a2b;background:#f4e4c1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold;position:relative;font-family:'Georgia',serif;text-align:center;line-height:1.1;touch-action:none;flex-shrink:0}
 .cbtn.capturing{background:#ffd700}
 .cbtn.charging{background:#c41e3a;color:white}
 .cbtn.catch{background:#c41e3a;color:white}
 .cbtn.snitch{background:#ffd700;color:#5a3a1a}
-.cbtn.hidden-btn{display:none}
+.cbtn.hidden-btn{display:none !important}
 
 /* Кнопка сворачивания карты */
-.toggle-map-btn{position:absolute;top:50px;right:8px;width:36px;height:36px;background:rgba(139,90,43,.9);color:#f4e4c1;border:2px solid #5a3a1a;border-radius:50%;font-size:18px;cursor:pointer;z-index:1500;display:flex;align-items:center;justify-content:center}
+.toggle-map-btn{position:absolute;top:48px;right:8px;width:36px;height:36px;background:rgba(139,90,43,.9);color:#f4e4c1;border:2px solid #5a3a1a;border-radius:50%;font-size:18px;cursor:pointer;z-index:1500;display:flex;align-items:center;justify-content:center}
 .map-collapsed #gameMap{display:none}
-.map-collapsed .gc{height:auto;padding:12px}
+.map-collapsed .gc{height:auto;padding:12px;bottom:0}
 .map-collapsed .cbtn{width:70px;height:70px;font-size:10px}
 
 .stunned{display:none;position:fixed;inset:0;background:rgba(40,40,40,.92);z-index:2000;justify-content:center;align-items:center;flex-direction:column}
@@ -89,7 +89,7 @@ input{width:100%;padding:10px;margin-bottom:8px;border:2px solid #8b5a2b;border-
 <button class="mbtn" onclick="clearPoints()">Очистить</button>
 <button class="mbtn green" onclick="allReady()">Все готово!</button>
 </div>
-<div id="masterMap"></div>
+<div id="masterMap" style="flex:1;width:100%"></div>
 </div>
 <div id="waitingScreen" class="screen center">
 <button class="back-btn" onclick="logout()">←</button>
@@ -274,7 +274,6 @@ function startGame(){
   document.getElementById('roundInfo').textContent='Раунд '+round;
   document.getElementById('scoreInfo').textContent=(d.scores?d.scores.player1:0)+' : '+(d.scores?d.scores.player2:0);
   
-  // Показываем/скрываем кнопку "Пойман"
   const catchBtn=document.getElementById('catchBtn');
   if(round<=2&&role==='beater'){
    catchBtn.classList.remove('hidden-btn');
@@ -291,6 +290,7 @@ function startGame(){
   updateTimer(d.roundEnd);
  });
  show('gameScreen');
+ setTimeout(()=>{if(gameMap)gameMap.invalidateSize();},300);
  if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];db.ref('game/players/'+playerKey+'/pos').set({lat:myPos[0],lng:myPos[1]});},e=>notif('Геолокация: '+e.message),{enableHighAccuracy:true});
 }
 function updateActionBtn(role){
@@ -308,7 +308,7 @@ function initGameMap(){
    L.control.zoom({position:'topleft'}).addTo(gameMap);
    addLegend(gameMap);
   }
-  setTimeout(()=>gameMap.invalidateSize(),200);
+  setTimeout(()=>{gameMap.invalidateSize();},200);
  },100);
 }
 function addLegend(map){
