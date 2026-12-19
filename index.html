@@ -34,7 +34,7 @@ body {
   border-radius: 50%;
   font-size: 18px;
   cursor: pointer;
-  z-index: 2000;
+  z-index: 2500; /* УВЕЛИЧЕН: чтобы была выше верхней панели */
   display: flex; align-items: center; justify-content: center;
 }
 
@@ -130,7 +130,15 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
 .slide-panel.open { transform: translateY(0); }
 .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
 .panel-title { font-size: 18px; font-weight: bold; color: #5a3a1a; }
-.panel-close { width: 32px; height: 32px; background: #8b5a2b; color: #f4e4c1; border: none; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.panel-close { 
+  width: 32px; height: 32px; 
+  background: #8b5a2b; color: #f4e4c1; 
+  border: none; border-radius: 50%; 
+  font-size: 18px; cursor: pointer; 
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10;
+  position: relative;
+}
 .panel-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
 .stat-box { background: rgba(139,90,43,.1); border: 2px solid #8b5a2b; border-radius: 8px; padding: 10px; text-align: center; }
 .stat-label { font-size: 11px; color: #8b5a2b; margin-bottom: 4px; }
@@ -139,6 +147,7 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
 .timer-display { font-size: 36px; font-weight: bold; color: #c41e3a; text-shadow: 1px 1px 2px rgba(0,0,0,.1); }
 
 .panel-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+
 .panel-action-btn {
   width: 100%;
   height: 100px;
@@ -156,12 +165,27 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: background .2s, transform .1s;
 }
-.panel-action-btn:active { transform: scale(.98); }
+.panel-action-btn:active:not(.disabled) { transform: scale(.98); }
 .panel-action-btn.capturing { background: #ffd700 !important; color: #3d2817 !important; }
 .panel-action-btn.charging { background: #8b0000 !important; }
 .panel-action-btn.snitch { background: #ffd700 !important; color: #3d2817 !important; }
-.panel-action-btn .progress-ring-large {
+
+.panel-action-btn.disabled,
+.bludger-btn-large.disabled {
+  background: #999 !important;
+  color: #ddd !important;
+  cursor: not-allowed !important;
+  opacity: 0.7;
+}
+.panel-action-btn.disabled .progress-ring-large .progress,
+.bludger-btn-large.disabled .progress-ring-large .progress {
+  stroke: #bbb !important;
+}
+
+.panel-action-btn .progress-ring-large,
+.bludger-btn-large .progress-ring-large {
   position: absolute;
   top: -3px;
   left: -3px;
@@ -189,17 +213,10 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: background .2s, transform .1s;
 }
-.bludger-btn-large:active { transform: scale(.98); }
-.bludger-btn-large.charging { background: #8b0000; }
-.bludger-btn-large .progress-ring-large {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  width: 106px;
-  height: 106px;
-  pointer-events: none;
-}
+.bludger-btn-large:active:not(.disabled) { transform: scale(.98); }
+.bludger-btn-large.charging { background: #8b0000 !important; }
 .bludger-count { font-size: 14px; margin-top: 8px; color: #8b5a2b; font-weight: bold; }
 
 .stunned, #roundReadyOverlay { 
@@ -290,16 +307,12 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
     </div>
     
     <div class="panel-actions">
-      <button class="panel-action-btn" id="panelActionBtn" style="background:#2d5016;"
-        ontouchstart="startAction(event)" ontouchend="stopAction()" ontouchcancel="stopAction()"
-        onpointerdown="startAction(event)" onpointerup="stopAction()" onpointercancel="stopAction()" onpointerleave="stopAction()">
+      <button class="panel-action-btn" id="panelActionBtn" style="background:#2d5016;">
         <svg class="progress-ring-large"><circle class="bg" cx="53" cy="53" r="50"/><circle class="progress" cx="53" cy="53" r="50" id="panelActionProgress"/></svg>
         <span id="panelActionBtnText">Захват (30с)</span>
       </button>
       
-      <button class="panel-action-btn hidden-btn" id="panelCatchBtn" style="background:#c41e3a;"
-        ontouchstart="startCatch(event)" ontouchend="stopCatch()" ontouchcancel="stopCatch()"
-        onpointerdown="startCatch(event)" onpointerup="stopCatch()" onpointercancel="stopCatch()" onpointerleave="stopCatch()">
+      <button class="panel-action-btn" id="panelCatchBtn" style="background:#c41e3a; display:none;">
         <svg class="progress-ring-large"><circle class="bg" cx="53" cy="53" r="50"/><circle class="progress" cx="53" cy="53" r="50" id="panelCatchProgress"/></svg>
         <span>Пойман! (10с)</span>
       </button>
@@ -329,9 +342,7 @@ input { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #8b5a2
     </div>
     
     <div class="panel-bludger">
-      <button class="bludger-btn-large" id="bludgerBtnLarge" 
-        ontouchstart="startBludgerLarge(event)" ontouchend="stopBludgerLarge()" ontouchcancel="stopBludgerLarge()"
-        onpointerdown="startBludgerLarge(event)" onpointerup="stopBludgerLarge()" onpointercancel="stopBludgerLarge()" onpointerleave="stopBludgerLarge()">
+      <button class="bludger-btn-large" id="bludgerBtnLarge">
         <svg class="progress-ring-large"><circle class="bg" cx="53" cy="53" r="50"/><circle class="progress" cx="53" cy="53" r="50" id="bludgerProgressLarge"/></svg>
         <span>⚡ Бладжер</span>
       </button>
@@ -382,7 +393,7 @@ const db=firebase.database();
 
 const users={'Максим':'7777','Дима':'0212','мастер игры':'1234'};
 const ROUND_LEN=30*60*1000;
-const STUN_LEN=3*60*1000; // 3 минуты оглушения
+const STUN_LEN=3*60*1000;
 const OMSK_LAT=54.9885;
 const OMSK_LNG=73.3242;
 let currentUser=null,playerKey=null,masterMap=null,gameMap=null;
@@ -392,18 +403,17 @@ let actionInterval=null,bludgerInterval=null,catchInterval=null,progress=0;
 let myBludgers=3,stunEnd=0,round=1,timerInt=null,last3=false;
 let listeners=[];
 let panelOpen=false;
-let lastKnownRound=0; // Для отслеживания смены раунда
+let lastKnownRound=0;
+let currentRole='beater';
 
 function on(ref,evt,cb){const r=db.ref(ref).on(evt,cb);listeners.push([ref,evt]);return r;}
 function offAll(){listeners.forEach(([r,e])=>{try{db.ref(r).off(e);}catch(x){}});listeners=[];}
 
-// Универсальная функция старта раунда: устанавливает roundEnd и оглушает загонщика
 function startRoundWithStun(){
  db.ref('game').transaction(d=>{
   if(!d)return;
   const now=Date.now();
   d.roundEnd=now+ROUND_LEN;
-  // В раундах 1 и 2 загонщик получает оглушение на 3 минуты
   if(d.round<=2){
    const beaterKey=d.players.player1.role==='beater'?'player1':'player2';
    d.players[beaterKey].stunEnd=now+STUN_LEN;
@@ -495,7 +505,6 @@ function setReady(){
   db.ref('game/players').once('value').then(s=>{
    const p=s.val();
    if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
-    // Стартуем раунд с оглушением загонщика
     startRoundWithStun();
    }
   });
@@ -509,16 +518,43 @@ function setRoundReady(){
   db.ref('game/players').once('value').then(s=>{
    const p=s.val();
    if(p&&p.player1&&p.player1.ready&&p.player2&&p.player2.ready){
-    // Стартуем раунд с оглушением загонщика
     startRoundWithStun();
    }
   });
  });
 }
 
+function updateButtonsState(){
+ const actionBtn = document.getElementById('panelActionBtn');
+ const catchBtn = document.getElementById('panelCatchBtn');
+ const bludgerBtn = document.getElementById('bludgerBtnLarge');
+ const isStunned = stunEnd > Date.now();
+ 
+ if(actionBtn.style.display !== 'none'){
+  if(isStunned){
+   actionBtn.classList.add('disabled');
+  } else {
+   actionBtn.classList.remove('disabled');
+  }
+ }
+ 
+ if(catchBtn.style.display !== 'none'){
+  if(isStunned){
+   catchBtn.classList.add('disabled');
+  } else {
+   catchBtn.classList.remove('disabled');
+  }
+ }
+ 
+ if(isStunned || myBludgers <= 0){
+  bludgerBtn.classList.add('disabled');
+ } else {
+  bludgerBtn.classList.remove('disabled');
+ }
+}
+
 function startGame(){
  offAll();
- console.log('startGame called');
  on('game','value',s=>{
   const d=s.val();if(!d)return;
   gates=d.gates||[];snitchPoints=d.snitchPoints||[];snitchLocation=d.snitchLocation;round=d.round||1;
@@ -529,8 +565,8 @@ function startGame(){
   stunEnd=me.stunEnd||0;
   if(opp&&opp.pos)oppPos=[opp.pos.lat,opp.pos.lng];
   const role=me.role;
+  currentRole = role;
   
-  // Уведомление при смене раунда, если я загонщик и меня оглушили
   if(round !== lastKnownRound && round <= 2 && role === 'beater' && stunEnd > Date.now()){
    notif('⏳ Вы оглушены на 3 минуты! Дайте охотнику убежать.');
   }
@@ -547,6 +583,7 @@ function startGame(){
   document.getElementById('bludgerCountLarge').textContent=myBludgers;
   
   updateActionBtn(role);
+  updateButtonsState();
   
   if(round < 4 && !me.ready) {
     document.getElementById('roundReadyOverlay').classList.add('active');
@@ -560,9 +597,7 @@ function startGame(){
     document.getElementById('roundReadyOverlay').classList.remove('active');
   }
   
-  // Показываем экран оглушения, если нужно
   if(stunEnd>Date.now()){
-   // Меняем подзаголовок в зависимости от того, это начало раунда или бладжер
    const subText = document.getElementById('stunnedSub');
    if(round <= 2 && role === 'beater' && (stunEnd - Date.now()) > (STUN_LEN - 5000)){
     subText.textContent = '🏃 Охотник убегает! Ждите 3 минуты...';
@@ -588,22 +623,22 @@ function updateActionBtn(role){
  const actionText = document.getElementById('panelActionBtnText');
  const catchBtn = document.getElementById('panelCatchBtn');
 
- actionBtn.classList.remove('snitch', 'hidden-btn');
- catchBtn.classList.remove('hidden-btn');
+ actionBtn.classList.remove('snitch', 'capturing', 'disabled');
+ catchBtn.classList.remove('charging', 'disabled');
 
  if (round === 3) {
   actionText.textContent = 'Снитч (30с)';
   actionBtn.classList.add('snitch');
   actionBtn.style.display = 'flex';
-  catchBtn.classList.add('hidden-btn');
+  catchBtn.style.display = 'none';
  } else if (role === 'hunter') {
   actionText.textContent = 'Захват (30с)';
   actionBtn.style.display = 'flex';
-  catchBtn.classList.add('hidden-btn');
+  catchBtn.style.display = 'none';
  } else {
   actionText.textContent = '—';
   actionBtn.style.display = 'none';
-  catchBtn.classList.remove('hidden-btn');
+  catchBtn.style.display = 'flex';
  }
 }
 
@@ -685,6 +720,7 @@ function updateTimer(roundEnd){
    notif('Последние 3 минуты!');
    db.ref('game').once('value',s=>renderMap(s.val()));
   }
+  updateButtonsState();
  },1000);
 }
 
@@ -714,7 +750,6 @@ function endRound(){
   const now=Date.now();
   d.roundEnd=now+ROUND_LEN;
   
-  // Оглушаем загонщика в новом раунде (если это раунд 1 или 2)
   if(d.round<=2){
    const beaterKey=d.players.player1.role==='beater'?'player1':'player2';
    d.players[beaterKey].stunEnd=now+STUN_LEN;
@@ -733,6 +768,7 @@ function togglePanel(){
  if(panelOpen){
   panel.classList.add('open');
   document.getElementById('menuToggleBtn').style.display='none';
+  updateButtonsState();
  }else{
   closePanel();
  }
@@ -743,9 +779,12 @@ function closePanel(){
  document.getElementById('menuToggleBtn').style.display='flex';
 }
 
+// ИСПРАВЛЕННЫЕ ОБРАБОТЧИКИ: используем флаг isTouching для предотвращения дублирования
 function startAction(ev){
  ev.preventDefault();
- if(stunEnd>Date.now())return;
+ if(ev.type === 'pointerdown' && touchActive) return; // Игнорируем pointer, если уже было touch
+ if(document.getElementById('panelActionBtn').classList.contains('disabled')){notif('Вы оглушены!');return;}
+ if(stunEnd>Date.now()){notif('Вы оглушены!');return;}
  if(round===3){startSnitch();return;}
  if(!myPos){notif('Ждём геолокацию...');return;}
  if(actionInterval)return;
@@ -828,7 +867,9 @@ function handleSnitch(i){
 
 function startCatch(ev){
  ev.preventDefault();
- if(stunEnd>Date.now())return;
+ if(ev.type === 'pointerdown' && touchActive) return;
+ if(document.getElementById('panelCatchBtn').classList.contains('disabled')){notif('Вы оглушены!');return;}
+ if(stunEnd>Date.now()){notif('Вы оглушены!');return;}
  if(catchInterval)return;
  progress=0;
  document.getElementById('panelCatchBtn').classList.add('charging');
@@ -862,7 +903,6 @@ function doCatch(){
   const now=Date.now();
   d.roundEnd=now+ROUND_LEN;
   
-  // Оглушаем загонщика в новом раунде (если это раунд 1 или 2)
   if(d.round<=2){
    const beaterKey=d.players.player1.role==='beater'?'player1':'player2';
    d.players[beaterKey].stunEnd=now+STUN_LEN;
@@ -877,7 +917,10 @@ function doCatch(){
 
 function startBludgerLarge(ev){
  ev.preventDefault();
- if(myBludgers<=0||stunEnd>Date.now())return;
+ if(ev.type === 'pointerdown' && touchActive) return;
+ if(document.getElementById('bludgerBtnLarge').classList.contains('disabled')){notif('Недоступно!');return;}
+ if(myBludgers<=0){notif('Нет зарядов!');return;}
+ if(stunEnd>Date.now()){notif('Вы оглушены!');return;}
  if(bludgerInterval)return;
  progress=0;
  document.getElementById('bludgerBtnLarge').classList.add('charging');
@@ -906,15 +949,22 @@ function useBludger(){
   myBludgers--;
   document.getElementById('bludgerCountLarge').textContent=myBludgers;
   notif('Бладжер! ⚡');
+  updateButtonsState();
   return d;
  });
 }
 
 function showStun(){
  document.getElementById('stunnedOverlay').classList.add('active');
+ updateButtonsState();
  const iv=setInterval(()=>{
   const left=stunEnd-Date.now();
-  if(left<=0){clearInterval(iv);document.getElementById('stunnedOverlay').classList.remove('active');return;}
+  if(left<=0){
+   clearInterval(iv);
+   document.getElementById('stunnedOverlay').classList.remove('active');
+   updateButtonsState();
+   return;
+  }
   const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
   document.getElementById('stunnedTimer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
  },1000);
@@ -923,6 +973,66 @@ function dist(a,b){const R=6371000,dLat=(b[0]-a[0])*Math.PI/180,dLng=(b[1]-a[1])
 function notif(t){const n=document.getElementById('notification');n.textContent=t;n.style.display='block';setTimeout(()=>n.style.display='none',3000);}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
 function resetGame(){db.ref('game').remove();location.reload();}
+
+// ===== УНИВЕРСАЛЬНАЯ СИСТЕМА ОБРАБОТКИ СОБЫТИЙ =====
+let touchActive = false;
+let touchTimeout = null;
+
+function setupButtonHandlers(element, onStart, onEnd) {
+  // Touch события (для мобильных)
+  element.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    touchActive = true;
+    clearTimeout(touchTimeout);
+    onStart(e);
+  }, {passive: false});
+  
+  element.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    onEnd(e);
+    touchTimeout = setTimeout(() => { touchActive = false; }, 300);
+  }, {passive: false});
+  
+  element.addEventListener('touchcancel', (e) => {
+    onEnd(e);
+    touchTimeout = setTimeout(() => { touchActive = false; }, 300);
+  });
+  
+  // Pointer события (для десктопа и как fallback)
+  element.addEventListener('pointerdown', (e) => {
+    if (!touchActive) {
+      onStart(e);
+    }
+  });
+  
+  element.addEventListener('pointerup', (e) => {
+    if (!touchActive) {
+      onEnd(e);
+    }
+  });
+  
+  element.addEventListener('pointercancel', (e) => {
+    if (!touchActive) {
+      onEnd(e);
+    }
+  });
+  
+  element.addEventListener('pointerleave', (e) => {
+    if (!touchActive) {
+      onEnd(e);
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+ const actionBtn = document.getElementById('panelActionBtn');
+ const catchBtn = document.getElementById('panelCatchBtn');
+ const bludgerBtn = document.getElementById('bludgerBtnLarge');
+ 
+ setupButtonHandlers(actionBtn, startAction, stopAction);
+ setupButtonHandlers(catchBtn, startCatch, stopCatch);
+ setupButtonHandlers(bludgerBtn, startBludgerLarge, stopBludgerLarge);
+});
 </script>
 </body>
 </html>
